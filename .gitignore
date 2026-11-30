@@ -14,9 +14,16 @@ output/v*_top.png
 
 # 备份与临时文件
 output/*_backup.glb
+output/*.bak
+output/*.bak_v*
 output/*.blend1
 *.tmp
 *.log
+
+# 中间研究素材（非站点交付物，约 180MB）
+output/ref_library/
+output/key_refs/
+output/tex_v26/
 
 # Python 缓存
 __pycache__/

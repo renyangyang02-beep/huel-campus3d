@@ -1,0 +1,69 @@
+{
+  "note": "由 web/realphotos 下的真实照片反推；楼层带数量用于确认立面层次，不用于改测绘高度。",
+  "front": {
+    "source": "lib_front2.jpg",
+    "visible_floor_bands": 12,
+    "floor_band_rows_px": [
+      201,
+      221,
+      244,
+      261,
+      282,
+      320,
+      341,
+      372,
+      385,
+      440,
+      502,
+      566
+    ],
+    "floor_band_gaps_px": [
+      20,
+      23,
+      17,
+      21,
+      38,
+      21,
+      31,
+      13,
+      55,
+      62,
+      64
+    ],
+    "vertical_fin_count": 13,
+    "vertical_fin_cols_px": [
+      293,
+      318,
+      346,
+      372,
+      395,
+      414,
+      432,
+      452,
+      477,
+      496,
+      514,
+      537,
+      609
+    ],
+    "vertical_fin_gap_px": 23.0,
+    "entrance_width_ratio": 0.375,
+    "stair_steps": 7,
+    "stair_span_px": 58
+  },
+  "aerial": {
+    "source": "library_aerial.jpg",
+    "image_size": [
+      1090,
+      590
+    ],
+    "body_half_width_px": 138.0,
+    "canopy_half_width_px": 165.0,
+    "overhang_ratio": 1.196
+  },
+  "derived": {
+    "facade_tile_floors": 3,
+    "canopy_style": "open_coffer_grid",
+    "has_monumental_stair": true
+  }
+}

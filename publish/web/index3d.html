@@ -39,6 +39,14 @@
   button.primary{background:var(--accent2);border-color:var(--accent2);color:#fff}
   button.primary:hover{background:#1d548e;color:#fff}
   button.warn{background:var(--accent);border-color:var(--accent);color:#fff}
+  .season-switch{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:12;
+    display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border:1px solid var(--line);
+    border-radius:12px;background:rgba(255,255,255,.94)}
+  .season-switch .season-label{font-size:11px;color:var(--muted);margin-right:2px}
+  .season-switch button{padding:5px 9px;border-radius:7px;font-size:11px}
+  .season-switch button.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
+  .season-switch button.on:hover{background:#1d548e;color:#fff}
+  #seasonTip{font-size:11px;color:var(--muted);margin-left:4px;max-width:230px}
   #toolbar{position:fixed;left:20px;bottom:20px;z-index:10;padding:10px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 40px)}
   #hint{position:fixed;left:20px;bottom:82px;z-index:10;font-size:11px;color:var(--muted);
     background:rgba(255,255,255,.75);padding:6px 10px;border-radius:8px}
@@ -194,7 +202,7 @@
 <header class="panel">
   <h1>河南财经政法大学 · 郑东校区</h1>
   <p><span class="badge">云上财大</span><span class="badge">官方平面图复原</span>
-  点击左侧<strong>点位图标</strong>快速前往地标，或点击任意楼宇查看实景照片与内部；拖动旋转、滚轮缩放。</p>
+  点击左侧<strong>点位图标</strong>快速前往地标，或点击任意楼宇查看照片/效果图与内部；拖动旋转、滚轮缩放。</p>
 </header>
 
 <aside id="spotNav" class="panel">
@@ -208,9 +216,9 @@
   <div class="kind" id="iKind"></div>
   <div class="desc" id="iDesc"></div>
   <div id="realPhoto">
-    <div class="ph-title">实景照片</div>
+    <div class="ph-title">照片 / 效果图</div>
     <div class="vp-main">
-      <img id="vpImg" alt="实景照片">
+      <img id="vpImg" alt="照片或效果图">
       <div class="vp-nav vp-prev" id="vpPrev">‹</div>
       <div class="vp-nav vp-next" id="vpNext">›</div>
       <div class="vp-count" id="vpCount"></div>
@@ -280,6 +288,9 @@ window.addEventListener('unhandledrejection', function(e){
 // 供实景地图跳转：?id=xxx 时自动选中并聚焦该楼
 window.__jumpId = new URLSearchParams(location.search).get('id') || '';
 </script>
+<script src="./season.js"></script>
+<script src="./signs.js"></script>
+<script src="./landscape.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -311,8 +322,8 @@ let showLabels = true;
 const canvas = $('#scene3d');
 let renderer, webglOK=true;
 try{
-  renderer = new THREE.WebGLRenderer({canvas, antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance', preserveDrawingBuffer:true});
+  renderer.setPixelRatio(Math.max(1.5, Math.min(devicePixelRatio, 2)));
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -327,15 +338,15 @@ try{
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xe9f1f8);
-scene.fog = new THREE.Fog(0xe9f1f8, 1200, 2600);
+scene.fog = new THREE.Fog(0xe9f1f8, 4200, 9000);  // 拉远雾：校园尺度内不再发白
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 1, 6000);
-camera.position.set(180, 900, 1150);
+camera.position.set(60, 150, 410);  // v26: 低角度沉浸式斜视
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
-controls.target.set(-40, 0, -120);
+controls.target.set(0, 15, -60);  // v26
 controls.minDistance = 30;
 controls.maxDistance = 2200;
 controls.maxPolarAngle = Math.PI * 0.485;
@@ -350,6 +361,15 @@ scene.add(fill);
 
 let camTween = null;
 function flyTo(pos, target, ms=900){
+  // v29: 校门拉近，让门楣题字可读（本页坐标约定 z=b.y）
+  if(META && META.buildings){
+    const tx=target[0], tz=target[2];
+    const gate=META.buildings.find(b=>b.kind==='gate' && Math.hypot(b.x-tx, b.y-tz)<3);
+    if(gate){
+      pos=[gate.x+46, gate.height*1.35, gate.y+72];
+      target=[gate.x, gate.height*0.62, gate.y];
+    }
+  }
   camTween = {fromP:camera.position.clone(), toP:new THREE.Vector3(...pos),
               fromT:controls.target.clone(), toT:new THREE.Vector3(...target),
               t0:performance.now(), dur:ms};
@@ -423,6 +443,15 @@ function buildIndexes(){
 function maybeInit(){
   if(loaded===2 && metaLoaded){
     buildIndexes(); loading.style.display='none'; initUI();
+    if(window.CampusSeasons){
+      window.CampusSeasons.init({exteriorRoot, scene, sun, fill, renderer});
+    }
+    if(window.CampusSigns && exteriorRoot){
+      window.CampusSigns.install(THREE, exteriorRoot);
+    }
+    if(window.CampusLandscape && exteriorRoot){
+      window.CampusLandscape.install(THREE, exteriorRoot);
+    }
     if(!webglOK){
       labelLayer.style.display='none';
       const tip=document.createElement('div');
@@ -437,6 +466,28 @@ function maybeInit(){
 }
 loader.load('./../output/campus_exterior.glb', g=>{
   exteriorRoot = g.scene; scene.add(exteriorRoot);
+  const maxAniso = webglOK ? renderer.capabilities.getMaxAnisotropy() : 1;
+  exteriorRoot.traverse(o=>{
+    if(!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    if(o.material){
+      const mats = Array.isArray(o.material)?o.material:[o.material];
+      mats.forEach(m=>{
+        ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap'].forEach(slot=>{
+          const t=m[slot];
+          if(t && t.isTexture){
+            t.anisotropy = maxAniso;
+            t.magFilter = THREE.LinearFilter;
+            t.minFilter = THREE.LinearMipmapLinearFilter;
+            t.generateMipmaps = true;
+            t.needsUpdate = true;
+          }
+        });
+        m.needsUpdate = true;
+      });
+    }
+  });
+  exteriorRoot.traverse(o=>{ if(o.name==='SITE_full' || o.name.startsWith('SITE_full')) o.castShadow=false; });
   loaded++; maybeInit();
 }, undefined, e=>{ loading.innerHTML='<div>外观模型加载失败：'+e.message+'</div>'; });
 
@@ -525,7 +576,7 @@ function showVp(i){
   img.style.opacity='.35';
   const pre=new Image(); pre.onload=()=>{ img.src=p.src; img.style.opacity='1'; }; pre.src=p.src;
   $('#vpCount').textContent=(vpIndex+1)+' / '+vpList.length;
-  $('#vpCap').textContent=p.cap;
+  $('#vpCap').textContent=(p.kind==='render'?'[模型效果图] ':'[实景] ')+p.cap;
   $('#vpThumbs').querySelectorAll('img').forEach((t,k)=>t.classList.toggle('on',k===vpIndex));
   const on=$('#vpThumbs').querySelector('img.on');
   if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'center'});
@@ -536,6 +587,8 @@ function showVp(i){
 const SPOTS=[
   {grp:'核心地标'},
   {id:'p07', ic:'📚', name:'图书馆', sub:'校园地标 · 大挑檐', k:'b'},
+  {id:'pDX_A', ic:'🚀', name:'鼎新楼·科创中心', sub:'大学生科创中心/文创中心', k:'b'},
+  {id:'pDX_B', ic:'🏙️', name:'鼎新楼B座', sub:'大学生科创中心', k:'b'},
   {id:'p12', ic:'🏛️', name:'建树楼', sub:'校友捐资教学楼', k:'b'},
   {id:'p00', ic:'🏢', name:'至善楼', sub:'综合办公楼', k:'b'},
   {grp:'教学科研'},
@@ -543,15 +596,26 @@ const SPOTS=[
   {id:'p01', ic:'📖', name:'文锦楼', sub:'第二教学楼', k:'b'},
   {id:'p13', ic:'🔬', name:'博文楼', sub:'教学科研楼', k:'b'},
   {id:'pZX', ic:'⚗️', name:'知行楼', sub:'综合实验楼', k:'b'},
+  {id:'p30', ic:'🏟️', name:'体育训练馆', sub:'北部综合楼', k:'b'},
+  {grp:'书院生活'},
+  {id:'pDXSY', ic:'🏠', name:'笃行书院·馨苑', sub:'西运动场东侧', k:'b'},
+  {id:'pXINY', ic:'🏡', name:'新苑', sub:'学生公寓', k:'b'},
+  {id:'pGX', ic:'🧰', name:'教职工活动中心', sub:'躬行楼', k:'b'},
+  {id:'pSHOP2', ic:'🛍️', name:'第二商业街', sub:'生活服务街区', k:'b'},
+  {id:'pSHOP1', ic:'🏪', name:'第一商业街', sub:'第一食堂旁', k:'b'},
   {grp:'食堂餐饮'},
   {id:'p04', ic:'🍚', name:'第一食堂', sub:'教学楼附近', k:'b'},
   {id:'p17', ic:'🍜', name:'第二餐厅', sub:'笃行书院旁', k:'b'},
   {id:'p19', ic:'🍲', name:'第三餐厅', sub:'综合运动场附近', k:'b'},
-  {grp:'实景打卡'},
+  {grp:'四门 · 打卡'},
+  {id:'pGateN', ic:'🚪', name:'北门', sub:'校区北门', k:'b'},
+  {id:'pGateS', ic:'🚪', name:'南门', sub:'校区南门 · 钟塔', k:'b'},
+  {id:'pGateE', ic:'🚪', name:'东门', sub:'校区东门', k:'b'},
+  {id:'pGateW', ic:'🚪', name:'西门', sub:'校区西门', k:'b'},
   {id:'lake', ic:'🌊', name:'明湖鉴湖', sub:'湖光山色', k:'s', pos:[120,40,120], photos:'lake'},
   {id:'waterfall', ic:'💦', name:'思源瀑布', sub:'校园水景', k:'s', pos:[150,30,150], photos:'waterfall'},
   {id:'rockery', ic:'⛰️', name:'弘毅山', sub:'假山石景', k:'s', pos:[180,30,120], photos:'rockery'},
-  {id:'gate', ic:'🚪', name:'南门钟塔', sub:'校门地标', k:'s', pos:[-140,40,-430], photos:'gate'},
+  {id:'gate', ic:'📷', name:'南门钟塔 · 实景', sub:'校门实景照片', k:'s', pos:[-95,40,651], photos:'gate'},
 ];
 const SCENIC_PHOTOS={
   lake:[{src:'./realphotos/lib_lake.jpg',cap:'图书馆与明湖 · 实景'},
@@ -589,7 +653,7 @@ function goSpot(s){
     const b=META&&META.buildings.find(x=>x.id===s.id);
     if(!b) return;
     selectBuilding(s.id);
-    flyTo([b.x+150,b.height+95,-b.y+175],[b.x,b.height/2,-b.y],900);
+    flyTo([b.x+88,b.height*0.75,-b.y+108],[b.x,b.height*0.48,-b.y],900);
     markSpotActive(s.id);
   }else{
     // 景观点位：飞到坐标 + 切换实景画廊
@@ -739,7 +803,7 @@ function resetView(){
   markSpotActive(null);
   $('#btnInside').textContent='进入内部查看'; $('#btnInside').className='primary';
   $('#btnInside').onclick=()=>{ if(!selectedId) return; interiorId===selectedId?exitInterior():enterInterior(selectedId); };
-  flyTo([470,520,640],[0,10,0],900);
+  flyTo([60,150,410],[0,15,-60],900);  // v26
 }
 // ---------- street-level walk mode ----------
 let streetMode=false, streetYaw=0, streetPitch=0;
@@ -825,7 +889,7 @@ function initUI(){
   };
   $('#btnFocus').onclick=()=>{
     const b=META&&META.buildings.find(x=>x.id===selectedId); if(!b) return;
-    flyTo([b.x+180, b.height+120, -b.y+210],[b.x,b.height/2,-b.y],800);
+    flyTo([b.x+92, b.height*0.75, -b.y+112],[b.x,b.height*0.48,-b.y],800);
   };
   $('#btnClose').onclick=()=>{ exitInterior(true); $('#info').classList.remove('show'); boxHelper.visible=false; selectedId=null; };
   $('#btnReset').onclick=()=>{ if(streetMode) exitStreet(); else resetView(); };
@@ -927,7 +991,7 @@ function initMap(){
       ev.stopPropagation();
       if(streetMode) exitStreet();
       selectBuilding(b.id);
-      flyTo([b.x+150,b.height+95,-b.y+175],[b.x,b.height/2,-b.y],900);
+      flyTo([b.x+88,b.height*0.75,-b.y+108],[b.x,b.height*0.48,-b.y],900);
     };
     box.appendChild(pin);
     mapPins.set(b.id, pin);
@@ -981,7 +1045,15 @@ if(window.__jumpId){
     if(META && META.buildings.some(b=>b.id===window.__jumpId)){
       selectBuilding(window.__jumpId);
       const b=META.buildings.find(x=>x.id===window.__jumpId);
-      if(b && !isNaN(b.x)){ controls.target.set(b.x, 10, b.y); camera.position.set(b.x+70, 90, b.y+90); }
+      if(b && !isNaN(b.x)){
+        if(b.kind==='gate'){
+          controls.target.set(b.x, b.height*0.62, b.y);
+          camera.position.set(b.x+46, b.height*1.35, b.y+72);
+        }else{
+          controls.target.set(b.x, 10, b.y);
+          camera.position.set(b.x+88, b.height*0.75, b.y+108);
+        }
+      }
     }
   }, 1500);
 }

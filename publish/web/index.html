@@ -23,7 +23,7 @@
   .badge{display:inline-block;background:#e8f1fb;color:var(--accent2);border-radius:20px;
     padding:2px 10px;font-size:11px;margin-right:6px}
   #info{position:fixed;right:20px;top:18px;width:320px;z-index:10;padding:18px;display:none;
-    max-height:calc(100vh - 250px);overflow:auto}
+    max-height:calc(100vh - 310px);overflow:auto}
   #info.show{display:block}
   #info h2{margin:0 0 4px;font-size:18px}
   .kind{font-size:11px;color:var(--accent);background:#fff3e0;display:inline-block;
@@ -39,13 +39,30 @@
   button.primary{background:var(--accent2);border-color:var(--accent2);color:#fff}
   button.primary:hover{background:#1d548e;color:#fff}
   button.warn{background:var(--accent);border-color:var(--accent);color:#fff}
+  .season-switch{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:12;
+    display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border:1px solid var(--line);
+    border-radius:12px;background:rgba(255,255,255,.94)}
+  .season-switch .season-label{font-size:11px;color:var(--muted);margin-right:2px}
+  .season-switch button{padding:5px 9px;border-radius:7px;font-size:11px}
+  .season-switch button.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
+  .season-switch button.on:hover{background:#1d548e;color:#fff}
+  #seasonTip{font-size:11px;color:var(--muted);margin-left:4px;max-width:230px}
   #toolbar{position:fixed;left:20px;bottom:20px;z-index:10;padding:10px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 40px)}
   #hint{position:fixed;left:20px;bottom:82px;z-index:10;font-size:11px;color:var(--muted);
     background:rgba(255,255,255,.75);padding:6px 10px;border-radius:8px}
+  /* v33 语义化颜色图例：解释地面/建筑配色含义 */
+  #legend{position:fixed;right:20px;bottom:292px;width:330px;z-index:10;padding:10px 12px;font-size:11px}
+  #legend .lg-title{font-weight:600;font-size:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  #legend .lg-title button{padding:2px 8px;font-size:10px}
+  #legend .lg-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+  #legend .lg-item{display:flex;align-items:center;gap:7px;color:#33465c;line-height:1.3}
+  #legend .lg-sw{width:13px;height:13px;border-radius:3px;border:1px solid rgba(0,0,0,.18);flex:0 0 auto}
+  #legend.collapsed .lg-grid{display:none}
   #mapPanel{position:fixed;right:20px;bottom:20px;width:330px;height:260px;z-index:10;overflow:hidden;display:flex;flex-direction:column}
   #mapPanel.collapsed{height:44px}
   #mapPanel .bar{height:44px;min-height:44px;display:flex;align-items:center;justify-content:space-between;
     padding:0 12px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+  #mapPanel .bar>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px}
   #map{width:100%;flex:1;min-height:0;position:relative;overflow:hidden;background:#e7eef4;cursor:grab;touch-action:none}
   #map.drag{cursor:grabbing}
   /* 统一画布: 图片 + SVG矢量层 + pin 共用同一坐标系, 缩放时严格对齐 */
@@ -77,7 +94,7 @@
   #mapHint{position:absolute;right:7px;bottom:6px;font-size:9px;color:#2b5678;z-index:5;pointer-events:none;
     background:rgba(255,255,255,.82);padding:2px 5px;border-radius:4px}
   #mapPanel.collapsed #map{display:none}
-  #mapPanel .mapbtns{display:flex;gap:6px}
+  #mapPanel .mapbtns{display:flex;gap:6px;flex:0 0 auto}
   #mapPanel .mapbtns button{padding:4px 8px;font-size:11px}
   #labels{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
   .label{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:11px;
@@ -108,6 +125,84 @@
     align-items:center;justify-content:center;cursor:zoom-out}
   .photo-lightbox.show{display:flex}
   .photo-lightbox img{max-width:92vw;max-height:90vh;border-radius:6px;box-shadow:0 10px 50px rgba(0,0,0,.6)}
+
+  /* ===== 学生导览：搜索 / 可信度 / 路线 / 说明 ===== */
+  .gsearch{position:relative;flex:0 1 260px;min-width:150px}
+  .gsearch input{width:100%;height:32px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);
+    color:#fff;border-radius:18px;padding:0 12px 0 30px;font-size:12px;font-family:inherit;outline:none}
+  .gsearch input::placeholder{color:rgba(255,255,255,.78)}
+  .gsearch input:focus{background:rgba(255,255,255,.26);border-color:#fff}
+  .gsearch::before{content:'⌕';position:absolute;left:11px;top:5px;color:#fff;font-size:16px;line-height:20px;z-index:1}
+  .gsearch-results{position:absolute;left:0;right:0;top:38px;max-height:320px;overflow:auto;display:none;
+    background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:5px;z-index:40}
+  .gsearch-results.show{display:block}
+  .gsearch-results .gs-item{padding:7px 9px;border-radius:7px;cursor:pointer;font-size:12px;color:#24384d}
+  .gsearch-results .gs-item:hover,.gsearch-results .gs-item.on{background:#fdf2e6}
+  .gsearch-results .gs-item small{display:block;color:#8a99a9;font-size:10px;margin-top:1px}
+  .gsearch-results .gs-empty{padding:10px;color:#8a99a9;font-size:11px;text-align:center}
+
+  #iVerify{font-size:10.5px;line-height:1.6;margin:0 0 10px;padding:7px 9px;border-radius:8px;
+    background:#f7f9fc;border:1px dashed #d6e0eb;color:#52677d}
+  #iVerify b{color:#8c1d2c}
+  #iVerify .vtag{display:inline-block;border-radius:10px;padding:1px 7px;margin-right:5px;font-weight:700}
+  .vtag.high{background:#e7f5eb;color:#236b3a}
+  .vtag.medium{background:#fff3df;color:#8a5a10}
+  .vtag.inferred{background:#fdeaea;color:#a12727}
+  #iTags{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 0}
+  #iTags span{font-size:10px;background:#eef3f9;color:#37506b;border-radius:10px;padding:2px 8px}
+  #iNearby{font-size:11px;line-height:1.7;color:#33465c;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+  #iNearby .nb-title{font-weight:700;color:var(--brand);margin-bottom:4px}
+  #iNearby .nb-row{display:flex;justify-content:space-between;gap:8px}
+  #iNearby .nb-row em{font-style:normal;color:#7b8b9c}
+  #iNearby .nb-note{font-size:9.5px;color:#98a5b3;margin-top:5px}
+
+  .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:none;
+    width:min(720px,calc(100vw - 28px));max-height:82vh;overflow:auto;padding:0;background:rgba(255,255,255,.97)}
+  .modal.show{display:block}
+  .modal-head{position:sticky;top:0;background:linear-gradient(90deg,#8c1d2c,#bf7a2e);color:#fff;
+    padding:13px 18px;display:flex;align-items:center;justify-content:space-between;z-index:1}
+  .modal-head h3{margin:0;font-size:16px;letter-spacing:1px}
+  .modal-head button{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);color:#fff;padding:4px 10px}
+  .modal-body{padding:16px 18px 20px;font-size:12px;line-height:1.8;color:#33465c}
+  .tour-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .tour-card{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fbfdff}
+  .tour-card .tc-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--brand)}
+  .tour-card .tc-h .ic{font-size:20px}
+  .tour-card p{margin:6px 0 9px;font-size:11px;color:#6b7c8e}
+  .tour-card .steps{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+  .tour-card .steps span{font-size:10px;background:#eef3f9;color:#37506b;border-radius:10px;padding:2px 7px}
+  .tour-card button{width:100%;background:var(--brand);border-color:var(--brand);color:#fff}
+  /* 新生向导 */
+  .fresh-sec{margin-bottom:20px}
+  .fresh-sec>h4{margin:0 0 4px;font-size:15px;color:var(--brand);display:flex;align-items:center;gap:7px}
+  .fresh-sec>.fsec-desc{margin:0 0 10px;font-size:11px;color:#6b7c8e;line-height:1.65}
+  .fresh-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
+  .fstep{display:flex;gap:9px;border:1px solid var(--line);border-radius:11px;padding:9px 10px;
+    background:#fbfdff;cursor:pointer;transition:.16s;align-items:flex-start}
+  .fstep:hover{border-color:#e0a86a;background:#fff8ee;transform:translateY(-2px)}
+  .fstep .fs-ic{font-size:19px;flex:0 0 auto;line-height:1.2}
+  .fstep .fs-tx{min-width:0}
+  .fstep .fs-tx b{display:block;font-size:12.5px;color:#24384c;margin-bottom:3px}
+  .fstep .fs-tx small{display:block;font-size:10.5px;color:#68798b;line-height:1.55}
+  .fstep .fs-go{display:block;font-size:10px;color:#b4761c;margin-top:5px;font-weight:600}
+  .fstep .fs-photo{width:100%;height:66px;object-fit:cover;border-radius:7px;margin-top:6px;display:block}
+  .about-sec{margin-bottom:14px}
+  .about-sec h4{margin:0 0 4px;font-size:13px;color:var(--brand)}
+  .about-sec ul{margin:4px 0;padding-left:20px}
+  .about-sec .warn{color:#a12727}
+  #tourHud{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:22;display:none;
+    align-items:center;gap:9px;padding:8px 12px;font-size:12px;max-width:min(620px,calc(100vw - 24px))}
+  #tourHud.show{display:flex}
+  #tourHud .th-step{color:var(--brand);font-weight:700;white-space:nowrap}
+  #tourHud .th-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tourHud button{padding:5px 9px;font-size:11px}
+
+  #comparePhoto{position:fixed;left:214px;bottom:76px;width:230px;z-index:15;display:none;overflow:hidden}
+  #comparePhoto.show{display:block}
+  #comparePhoto .bar{font-size:11px;font-weight:700;color:var(--brand);padding:7px 9px;
+    border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  #comparePhoto .bar button{padding:2px 7px;font-size:12px}
+  #comparePhoto img{width:100%;display:block}
 
   /* ===== 云上财大 · 品牌导览界面 ===== */
   :root{--brand:#8c1d2c;--brand2:#bf7a2e;--gold:#c9a227}
@@ -191,6 +286,15 @@
     #mapPanel{right:10px;bottom:10px;width:calc(100vw - 20px);height:210px}
     #toolbar{left:10px;bottom:230px}
     #hint{display:none}
+    .gsearch{position:absolute;left:12px;right:12px;top:58px;flex:none;min-width:0;z-index:21}
+    .gsearch input{background:rgba(255,255,255,.95);color:#24384d;border-color:#d9e3ee}
+    .gsearch::before{color:#37506b;top:6px}
+    .gsearch-results{top:36px}
+    .modal{width:calc(100vw - 16px);max-height:76vh}
+    .tour-grid{grid-template-columns:1fr}
+    .fresh-steps{grid-template-columns:1fr}
+    #tourHud{bottom:246px;left:10px;right:10px;transform:none;max-width:none;flex-wrap:wrap}
+    #comparePhoto{left:8px;bottom:246px;width:170px}
   }
 </style>
 <script type="importmap">
@@ -209,6 +313,10 @@
     <h1>云上财大</h1>
     <p>河南财经政法大学 · 郑东校区　数字实景导览</p>
   </div>
+  <div class="gsearch">
+    <input id="bSearch" type="search" placeholder="搜索楼名 / 文化名，如 图书馆、文韬、食堂" autocomplete="off" aria-label="搜索建筑">
+    <div class="gsearch-results" id="searchResults"></div>
+  </div>
   <div class="spacer"></div>
   <span class="chip">✦ 三维实景 · 点云导览</span>
   <span class="clock" id="clock"></span>
@@ -217,7 +325,7 @@
 <header class="panel">
   <h1>河南财经政法大学 · 郑东校区</h1>
   <p><span class="badge">云上财大</span><span class="badge">官方平面图复原</span>
-  点击左侧<strong>点位图标</strong>快速前往地标，或点击任意楼宇查看实景照片与内部；拖动旋转、滚轮缩放。</p>
+  点击左侧<strong>点位图标</strong>快速前往地标，或点击任意楼宇查看照片/效果图与内部；拖动旋转、滚轮缩放。</p>
 </header>
 
 <aside id="spotNav" class="panel">
@@ -229,11 +337,13 @@
 <aside id="info" class="panel">
   <h2 id="iName"></h2>
   <div class="kind" id="iKind"></div>
+  <div id="iVerify"></div>
   <div class="desc" id="iDesc"></div>
+  <div id="iTags"></div>
   <div id="realPhoto">
-    <div class="ph-title">实景照片</div>
+    <div class="ph-title">照片 / 效果图</div>
     <div class="vp-main">
-      <img id="vpImg" alt="实景照片">
+      <img id="vpImg" alt="照片或效果图">
       <div class="vp-nav vp-prev" id="vpPrev">‹</div>
       <div class="vp-nav vp-next" id="vpNext">›</div>
       <div class="vp-count" id="vpCount"></div>
@@ -243,9 +353,11 @@
   </div>
   <div class="interior" id="iInterior"></div>
   <div class="meta" id="iMeta"></div>
+  <div id="iNearby"></div>
   <div class="btns">
     <button class="primary" id="btnInside">进入内部查看</button>
     <button id="btnFocus">聚焦此楼</button>
+    <button id="btnCompare" style="display:none">📐 实景对照视角</button>
     <button id="btnClose">关闭</button>
   </div>
   <div id="floors"></div>
@@ -261,14 +373,44 @@
   <button id="btnMap">平面图定位</button>
   <button id="btnScenic">实景打卡</button>
   <button id="btnGallery">照片墙</button>
+  <button class="primary" id="btnFreshman">🎒 新生向导</button>
+  <button id="btnTour">🧭 学习路线</button>
+  <button id="btnAbout">ⓘ 数据说明</button>
   <button class="primary" id="btnStreet">街景漫游</button>
+</div>
+
+<div id="tourHud" class="panel">
+  <span class="th-step" id="thStep"></span>
+  <span class="th-name" id="thName"></span>
+  <button id="thPrev">上一站</button>
+  <button id="thNext">下一站</button>
+  <button id="thExit">结束</button>
 </div>
 
 <div id="scenicBar" class="panel"></div>
 
+<div id="comparePhoto" class="panel">
+  <div class="bar"><span>真实照片 · 图书馆正面</span><button id="comparePhotoClose">×</button></div>
+  <img src="./realphotos/lib_front2.jpg" alt="图书馆正面实景照片">
+</div>
+
+<div id="legend" class="panel">
+  <div class="lg-title"><span>🎨 颜色图例 · 一眼看懂</span><button id="btnLegendToggle">收起</button></div>
+  <div class="lg-grid">
+    <div class="lg-item"><i class="lg-sw" style="background:#6fa84f"></i>草地 / 树木</div>
+    <div class="lg-item"><i class="lg-sw" style="background:#c96a5a"></i>跑道 / 运动场</div>
+    <div class="lg-item"><i class="lg-sw" style="background:#4a96c9"></i>湖面（明湖·鉴湖）</div>
+    <div class="lg-item"><i class="lg-sw" style="background:#f5f5f0"></i>现有建筑</div>
+    <div class="lg-item"><i class="lg-sw" style="background:#e8c96b"></i>待建建筑</div>
+    <div class="lg-item"><i class="lg-sw" style="background:#c8c8c4"></i>道路 / 广场</div>
+    <div class="lg-item"><i class="lg-sw" style="background:#d99a5b"></i>球场 / 操场</div>
+    <div class="lg-item"><i class="lg-sw" style="background:#b8d9e8"></i>立体还原景观</div>
+  </div>
+</div>
+
 <div id="mapPanel" class="panel">
   <div class="bar">
-    <span>实景位置 · 官方平面图（矢量刻度）</span>
+    <span>官方平面图 · 矢量刻度</span>
     <span class="mapbtns">
       <button id="btnSat">放大刻度</button>
       <button id="btnMapToggle">收起</button>
@@ -286,15 +428,46 @@
 </div>
 <div class="photo-lightbox" id="lightbox"><img id="lightboxImg" alt="实景照片"></div>
 
+<div class="modal panel" id="freshPanel">
+  <div class="modal-head"><h3>🎒 新生入学向导 · 从校门到宿舍</h3><button id="freshClose">关闭</button></div>
+  <div class="modal-body" id="freshBody"></div>
+</div>
+
+<div class="modal panel" id="tourPanel">
+  <div class="modal-head"><h3>🧭 校园学习路线 · 按站导览</h3><button id="tourClose">关闭</button></div>
+  <div class="modal-body"><div class="tour-grid" id="tourGrid"></div></div>
+</div>
+
+<div class="modal panel" id="aboutPanel">
+  <div class="modal-head"><h3>ⓘ 数据说明 · 哪些准、哪些只是示意</h3><button id="aboutClose">关闭</button></div>
+  <div class="modal-body" id="aboutBody"></div>
+</div>
+
 <div id="labels"></div>
 <div id="loading"><div class="spin"></div><div>正在加载三维校区模型…</div></div>
 
 <script>
+// v33: file:// 直接打开时浏览器禁止加载 GLB/JSON（CORS），给出明确指引而非报错。
+window.__fileMode = (location.protocol === 'file:');
+if(window.__fileMode){
+  var lf=document.getElementById('loading');
+  if(lf) lf.innerHTML='<div style="max-width:560px;text-align:center;line-height:1.9;padding:24px">'+
+    '<div style="font-size:22px;margin-bottom:10px">⚠️ 请用网页链接打开，不要直接双击文件</div>'+
+    '<div style="font-size:13px;color:#5d7086;margin-bottom:16px">'+
+    '3D 模型（.glb）需要通过本地服务加载，直接双击 index.html（file://）会被浏览器拦截，导致"Failed to fetch"。<br>'+
+    '请在浏览器地址栏打开下面这个链接：</div>'+
+    '<div style="display:inline-block;background:#eef4fb;border:1px solid #c7d9eb;border-radius:8px;padding:12px 18px;font-size:15px;color:#1d548e;user-select:all">'+
+    'http://127.0.0.1:8765/web/index.html</div>'+
+    '<div style="font-size:12px;color:#5d7086;margin-top:16px">'+
+    '（若链接打不开，说明本地预览服务未启动，让助手重新开启即可）</div></div>';
+}
 window.addEventListener('error', function(e){
+  if(window.__fileMode) return;
   var l=document.getElementById('loading');
   if(l && l.style.display!=='none') l.innerHTML='<div style="max-width:70%;text-align:center;color:#b42318">加载出错：'+(e.message||'未知错误')+'</div>';
 });
 window.addEventListener('unhandledrejection', function(e){
+  if(window.__fileMode) return;
   var l=document.getElementById('loading');
   if(l && l.style.display!=='none') l.innerHTML='<div style="max-width:70%;text-align:center;color:#b42318">加载出错：'+((e.reason&&e.reason.message)||e.reason||'未知错误')+'</div>';
 });
@@ -303,6 +476,10 @@ window.addEventListener('unhandledrejection', function(e){
 // 供实景地图跳转：?id=xxx 时自动选中并聚焦该楼
 window.__jumpId = new URLSearchParams(location.search).get('id') || '';
 </script>
+<script src="./season.js"></script>
+<script src="./signs.js"></script>
+<script src="./landscape.js"></script>
+<script src="./material_boost.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -334,12 +511,13 @@ let showLabels = true;
 const canvas = $('#scene3d');
 let renderer, webglOK=true;
 try{
-  renderer = new THREE.WebGLRenderer({canvas, antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance', preserveDrawingBuffer:true});
+  // 浏览器缩放(如 Ctrl+- 到 80%) 会降低 devicePixelRatio，设下限保证 canvas 实际像素充足
+  renderer.setPixelRatio(Math.max(1.5, Math.min(devicePixelRatio, 2)));
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.82;
 }catch(e){
   // WebGL 不可用的降级：保留完整 UI 与实景画廊，仅三维画布不可用
   webglOK=false;
@@ -350,29 +528,89 @@ try{
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xe9f1f8);
-scene.fog = new THREE.Fog(0xe9f1f8, 1200, 2600);
+scene.fog = new THREE.Fog(0xe9f1f8, 4200, 9000);  // 拉远雾：校园尺度内不再发白，只淡化极远处
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 1, 6000);
-camera.position.set(180, 900, 1150);
+camera.position.set(60, 150, 410);  // v26: 低角度沉浸式斜视（贴近实景航拍视角）
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
-controls.target.set(-40, 0, -120);
+controls.target.set(0, 15, -60);  // v26: 对准图书馆与中轴建筑群
 controls.minDistance = 30;
 controls.maxDistance = 2200;
 controls.maxPolarAngle = Math.PI * 0.485;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xa8b8c8, 2.0));
-const sun = new THREE.DirectionalLight(0xfff3df, 2.2);
-sun.position.set(400, 800, 300);
+// ---------- 环境反射与真实光照（v22 真实感提升）----------
+// 手写天空环境贴图 → PMREM：让玻璃/金属/石材有环境反射，不再是"塑料片"。
+// 渐变：天顶淡蓝 → 地平线暖白 → 地面草绿灰，接近校园晴天航拍色调。
+try{
+  const envCv = document.createElement('canvas'); envCv.width=64; envCv.height=32;
+  const ex = envCv.getContext('2d');
+  const g = ex.createLinearGradient(0,0,0,32);
+  g.addColorStop(0.00,'#cfe2f5');   // 天顶
+  g.addColorStop(0.48,'#eaf1f6');   // 近地平线
+  g.addColorStop(0.52,'#dcd8c8');   // 地平线
+  g.addColorStop(1.00,'#6f7d5e');   // 地面草绿
+  ex.fillStyle=g; ex.fillRect(0,0,64,32);
+  const envTex = new THREE.CanvasTexture(envCv);
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  envTex.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromEquirectangular(envTex).texture;
+  envTex.dispose(); pmrem.dispose();
+}catch(e){ console.warn('环境贴图生成失败，继续无反射渲染', e); }
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb0bca4, 1.15));
+// 主光：带阴影。校园尺度约 1100m，阴影相机覆盖核心区，分辨率折中 2048。
+const sun = new THREE.DirectionalLight(0xfff4e2, 2.35);
+sun.position.set(-380, 620, 420);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -700; sun.shadow.camera.right = 700;
+sun.shadow.camera.top = 700; sun.shadow.camera.bottom = -700;
+sun.shadow.camera.near = 10; sun.shadow.camera.far = 2000;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.6;
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xbcd8ff, 0.6);
+scene.add(sun.target);
+const fill = new THREE.DirectionalLight(0xc4d9ff, 0.45);
 fill.position.set(-500, 400, -400);
 scene.add(fill);
 
+// 开启阴影渲染（PCF 柔化边缘）
+if(webglOK && renderer.shadowMap){
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+}
+
 let camTween = null;
 function flyTo(pos, target, ms=900){
+  // v29: 校门这类矮小构筑物用 v26 通用距离(约130m)会小到看不清题字，
+  // 自动把相机拉近到约 55m、降到门楣高度，让「河南财经政法大学」可读。
+  if(META && META.buildings){
+    const tx=target[0], tz=target[2];
+    const gate=META.buildings.find(b=>b.kind==='gate' &&
+      Math.hypot(b.x-tx, -b.y-tz)<3);
+    if(gate){
+      pos=[gate.x+46, gate.height*1.35, -gate.y+72];
+      target=[gate.x, gate.height*0.62, -gate.y];
+    }
+    // v31: 鼎新楼(大学生科创中心)A/B 双塔带 38m 钟塔，通用低角度(相机高约16m)
+    // 会被前景树挡住、只看见半栋。抬高并拉远，对准双塔中央，让 A/B 座与钟塔全貌可见。
+    const inDX = tx>150 && tx<330 && tz>-255 && tz<-175;
+    if(inDX){
+      // v37: A/B 整体北移到 y=185~245、净距 30m，广场移到两楼正前方。
+      // 从东南高位看——A/B 双塔 + 44m 钟塔 + 弧形下沉广场全貌。
+      pos=[390, 92, -95];
+      target=[235, 16, -215];
+    }
+    // v34: 南门气派门楼——拉远抬高，从南侧中轴稍偏东看全门楼(双石柱+校名墙+圆孔)
+    if(b.id==='pGateS'){
+      pos=[34, 27, 482];
+      target=[0, 8, 400];
+    }
+  }
   camTween = {fromP:camera.position.clone(), toP:new THREE.Vector3(...pos),
               fromT:controls.target.clone(), toT:new THREE.Vector3(...target),
               t0:performance.now(), dur:ms};
@@ -446,6 +684,23 @@ function buildIndexes(){
 function maybeInit(){
   if(loaded===2 && metaLoaded){
     buildIndexes(); loading.style.display='none'; initUI();
+    if(window.CampusSeasons){
+      window.CampusSeasons.init({exteriorRoot, scene, sun, fill, renderer});
+    }
+    if(window.CampusSigns && exteriorRoot){
+      window.CampusSigns.install(THREE, exteriorRoot);
+    }
+    if(window.CampusLandscape && exteriorRoot){
+      window.CampusLandscape.install(THREE, exteriorRoot);
+    }
+    if(window.CampusMaterialBoost && exteriorRoot){
+      window.CampusMaterialBoost.install(THREE, exteriorRoot, scene);
+    }
+    // v32: 默认进入街景漫游，第一眼就是可沉浸的低角度校园；
+    // 带 ?id= 跳转（指定建筑聚焦）或 WebGL 不可用时保持原流程。
+    if(webglOK && !window.__jumpId){
+      setTimeout(()=>{ if(!streetMode && !interiorId && !selectedId) enterStreet(); }, 350);
+    }
     if(!webglOK){
       labelLayer.style.display='none';
       const tip=document.createElement('div');
@@ -460,17 +715,43 @@ function maybeInit(){
 }
 loader.load('./../output/campus_exterior.glb', g=>{
   exteriorRoot = g.scene; scene.add(exteriorRoot);
+  // 斜视角清晰度：所有纹理开启各向异性过滤 + 线性 mipmap，避免地面/立面糊成一片
+  const maxAniso = webglOK ? renderer.capabilities.getMaxAnisotropy() : 1;
+  exteriorRoot.traverse(o=>{
+    if(!o.isMesh) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    if(o.material){
+      const mats = Array.isArray(o.material)?o.material:[o.material];
+      mats.forEach(m=>{
+        if('envMapIntensity' in m) m.envMapIntensity = 0.55;
+        ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap'].forEach(slot=>{
+          const t=m[slot];
+          if(t && t.isTexture){
+            t.anisotropy = maxAniso;
+            t.magFilter = THREE.LinearFilter;
+            t.minFilter = THREE.LinearMipmapLinearFilter;
+            t.generateMipmaps = true;
+            t.needsUpdate = true;
+          }
+        });
+        m.needsUpdate = true;
+      });
+    }
+  });
+  // 地面只接收阴影，不投影
+  exteriorRoot.traverse(o=>{ if(o.name==='SITE_full' || o.name.startsWith('SITE_full')) o.castShadow=false; });
   loaded++; maybeInit();
-}, undefined, e=>{ loading.innerHTML='<div>外观模型加载失败：'+e.message+'</div>'; });
+}, undefined, e=>{ if(window.__fileMode) return; loading.innerHTML='<div>外观模型加载失败：'+e.message+'</div>'; });
 
 loader.load('./../output/campus_interiors.glb', g=>{
   interiorRoot = g.scene; scene.add(interiorRoot);
   loaded++; maybeInit();
-}, undefined, e=>{ loading.innerHTML='<div>内部模型加载失败：'+e.message+'</div>'; });
+}, undefined, e=>{ if(window.__fileMode) return; loading.innerHTML='<div>内部模型加载失败：'+e.message+'</div>'; });
 
 fetch('./buildings.json').then(r=>r.json()).then(d=>{
   META=d; metaLoaded=true; maybeInit();
-}).catch(e=>{ loading.innerHTML='<div>建筑数据加载失败：'+e.message+'</div>'; });
+}).catch(e=>{ if(window.__fileMode) return; loading.innerHTML='<div>建筑数据加载失败：'+e.message+'</div>'; });
 
 // ---------- picking ----------
 const raycaster = new THREE.Raycaster();
@@ -488,45 +769,12 @@ canvas.addEventListener('pointerup', e=>{
   }
 });
 
-// 实景照片按画面实际内容映射（楼体题字/招牌已逐张核对，非按文件名猜测）。
-// 注意：现有素材中没有可确认的宿舍楼照片，宿舍建筑不挂教学楼图片，改显示校园全景。
-const REAL_PHOTOS = {
-  library:[{src:'./realphotos/lib_front2.jpg',cap:'图书馆正立面（石匾题"图书馆"）· 实景'},
-           {src:'./realphotos/lib_lake.jpg',cap:'图书馆与湖畔垂柳 · 实景'},
-           {src:'./realphotos/lib_tulip.jpg',cap:'图书馆前春季郁金香 · 实景'},
-           {src:'./realphotos/library_aerial.jpg',cap:'图书馆与环湖水系航拍 · 官网图片'}],
-  teaching:[{src:'./realphotos/dorm2.jpg',cap:'文韬楼 · 第一教学楼（门楣题字）· 实景'},
-            {src:'./realphotos/dorm3.jpg',cap:'文锦楼 · 第二教学楼（门厅题字）· 实景'},
-            {src:'./realphotos/building_gray.jpg',cap:'建树楼（楼体竖排题字）· 实景'},
-            {src:'./realphotos/dorm.jpg',cap:'灰砖格栅教学楼与白玉兰 · 实景'}],
-  office:[{src:'./realphotos/teaching.jpg',cap:'办公楼（玻璃门厅+电子屏，原误标教学楼）· 实景'},
-          {src:'./realphotos/zhixing.jpg',cap:'知行楼（橙红格栅立面）· 实景'}],
-  lab:[{src:'./realphotos/zhixing.jpg',cap:'知行楼：橙红格栅 + 灰砖立面 · 实景'}],
-  canteen:[{src:'./realphotos/canteen2.jpg',cap:'第三食堂（楼体竖排题字）· 实景'},
-           {src:'./realphotos/gate2.jpg',cap:'第二食堂 · 知味轩餐厅（原误标校门）· 实景'}],
-  gate:[{src:'./realphotos/south_gate.jpg',cap:'郑东校区南门 · 实景'},
-        {src:'./realphotos/clocktower.jpg',cap:'校园钟塔 · 实景'}],
-  lake:[{src:'./realphotos/lib_lake.jpg',cap:'明湖畔的图书馆 · 实景'},
-        {src:'./realphotos/lake2.jpg',cap:'明湖水面与倒影 · 实景'},
-        {src:'./realphotos/lake_pavilion.jpg',cap:'湖畔亭榭与樱花 · 官网图片'},
-        {src:'./realphotos/waterfall.jpg',cap:'弘毅山瀑布近景 · 实景'},
-        {src:'./realphotos/rockery.jpg',cap:'弘毅山瀑布远景 · 实景'}],
-  innovation:[{src:'./realphotos/dingxin_3d.png',cap:'鼎新楼A/B座 · 3D效果图（暂无实景照片，位置/造型为示意）'}],
-  campus:[{src:'./realphotos/axis_front.jpg',cap:'校园中轴线航拍全景 · 官网图片'},
-          {src:'./realphotos/campus_path.jpg',cap:'校园林荫步道 · 官网图片'}]
-};
+// 实景照片：全站唯一数据源是 web/photos.json，由 make_web_data.py 按画面题字逐张核对后
+// 写进每栋建筑的 b.photos 字段。这里只做读取，不再按建筑类型猜测，杜绝错标。
 function photosFor(b){
   if(!b) return [];
-  if(b.kind==='innovation'||/鼎新|科创中心|文创/.test(b.name||'')) return REAL_PHOTOS.innovation;
-  if(b.kind==='library'||b.id==='p07') return REAL_PHOTOS.library;
-  if(b.kind==='canteen'||/食堂|餐厅/.test(b.name||'')) return REAL_PHOTOS.canteen;
-  if(/书院|公寓|宿舍/.test(b.name||'')) return REAL_PHOTOS.campus; // 无可确认宿舍实景，不误挂教学楼
-  if(b.kind==='lab'||/实验|知行/.test(b.name||'')) return REAL_PHOTOS.lab;
-  if(b.id==='p12'||/建树/.test(b.name||'')) return [REAL_PHOTOS.teaching[2]];
-  if(b.kind==='classroom'||/教学|文韬|文锦/.test(b.name||'')) return REAL_PHOTOS.teaching;
-  if(b.kind==='office'||/行政|至善|办公/.test(b.name||'')) return REAL_PHOTOS.office;
-  if(b.kind==='gate') return REAL_PHOTOS.gate;
-  return REAL_PHOTOS.campus;
+  if(Array.isArray(b.photos) && b.photos.length) return b.photos;
+  return [];
 }
 
 // ---------- 实景照片轮播查看器 ----------
@@ -551,7 +799,7 @@ function showVp(i){
   img.style.opacity='.35';
   const pre=new Image(); pre.onload=()=>{ img.src=p.src; img.style.opacity='1'; }; pre.src=p.src;
   $('#vpCount').textContent=(vpIndex+1)+' / '+vpList.length;
-  $('#vpCap').textContent=p.cap;
+  $('#vpCap').textContent=(p.kind==='render'?'[模型效果图] ':'[实景] ')+p.cap;
   $('#vpThumbs').querySelectorAll('img').forEach((t,k)=>t.classList.toggle('on',k===vpIndex));
   const on=$('#vpThumbs').querySelector('img.on');
   if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'center'});
@@ -599,19 +847,21 @@ const SPOTS=[
   {id:'rockery', ic:'⛰️', name:'弘毅山', sub:'假山石景', k:'s', pos:[180,30,120], photos:'rockery'},
   {id:'gate', ic:'📷', name:'南门钟塔 · 实景', sub:'校门实景照片', k:'s', pos:[-95,40,651], photos:'gate'},
 ];
-const SCENIC_PHOTOS={
-  lake:[{src:'./realphotos/lib_lake.jpg',cap:'图书馆与明湖 · 实景'},
-        {src:'./realphotos/lake_big.jpg',cap:'明湖全景 · 实景'},
-        {src:'./realphotos/lake2.jpg',cap:'湖面倒影 · 实景'},
-        {src:'./realphotos/lake_pavilion.jpg',cap:'湖畔亭榭与樱花 · 实景'}],
-  waterfall:[{src:'./realphotos/waterfall.jpg',cap:'思源瀑布 · 实景'},
-             {src:'./realphotos/waterfall2.jpg',cap:'瀑布近景 · 实景'}],
-  rockery:[{src:'./realphotos/rockery.jpg',cap:'弘毅山与湖石 · 实景'},
-           {src:'./realphotos/rockery2.jpg',cap:'假山细部 · 实景'}],
-  gate:[{src:'./realphotos/south_gate.jpg',cap:'郑东校区南门 · 实景'},
-        {src:'./realphotos/clocktower.jpg',cap:'钟塔与拱廊 · 实景'},
-        {src:'./realphotos/gate_close.jpg',cap:'校门细部 · 实景'}]
-};
+// 实景打卡照片同样来自照片主数据（META.photoLibrary），按 pid 精确取用，不再硬编码。
+function photosByIds(ids){
+  const lib=(META&&META.photoLibrary)||[];
+  return ids.map(pid=>lib.find(p=>p.pid===pid)).filter(Boolean)
+    .map(p=>({src:p.src,cap:p.title+' · '+p.desc}));
+}
+function scenicPhotos(key){
+  const map={
+    lake:['lib_lake','lake','lake_pavilion'],
+    waterfall:['waterfall'],
+    rockery:['rockery'],
+    gate:['gate_s','clocktower'],
+  };
+  return photosByIds(map[key]||[]);
+}
 function buildSpotNav(){
   const box=$('#spotList'); if(!box) return;
   box.innerHTML='';
@@ -635,7 +885,7 @@ function goSpot(s){
     const b=META&&META.buildings.find(x=>x.id===s.id);
     if(!b) return;
     selectBuilding(s.id);
-    flyTo([b.x+150,b.height+95,-b.y+175],[b.x,b.height/2,-b.y],900);
+    flyTo([b.x+88,b.height*0.75,-b.y+108],[b.x,b.height*0.48,-b.y],900);
     markSpotActive(s.id);
   }else{
     // 景观点位：飞到坐标 + 切换实景画廊
@@ -643,13 +893,18 @@ function goSpot(s){
     exitInterior(true);
     const [x,y,z]=s.pos;
     flyTo([x+70,y+55,z+85],[x,y*0.4,z],900);
-    renderViewer(SCENIC_PHOTOS[s.photos]||[]);
+    renderViewer(scenicPhotos(s.photos));
     $('#iName').textContent=s.name; $('#iKind').textContent='实景打卡 · '+s.sub;
     $('#iDesc').textContent='校园实景打卡点。下方为公开渠道采集的实景照片，可点击缩略图或左右箭头切换，点击大图放大查看。';
+    $('#iVerify').innerHTML='<span class="vtag high">实景打卡</span>照片按画面内容逐张核实；三维镜头位置为示意。';
+    $('#iTags').innerHTML='';
+    $('#iNearby').innerHTML='';
     $('#iInterior').textContent='实景打卡模式——拖动可旋转三维视角，照片展示该处真实样貌。';
     $('#iMeta').textContent='云上财大 · 实景导览';
     $('#floors').classList.remove('show'); $('#modeTip').style.display='none';
     $('#btnInside').textContent='实景照片墙'; $('#btnInside').className='';
+    $('#btnCompare').style.display='none';
+    $('#comparePhoto').classList.remove('show');
     $('#btnInside').onclick=()=>{ location.href='./gallery.html'; };
     $('#info').classList.add('show');
     markSpotActive(s.id);
@@ -668,10 +923,241 @@ function buildScenicBar(){
 }
 $('#lightbox').onclick=()=>$('#lightbox').classList.remove('show');
 
+// ---------- 新生入学向导 ----------
+let FRESH=null;
+function photoForBid(bid){
+  const b=META&&META.buildings.find(x=>x.id===bid);
+  if(b&&b.photos&&b.photos.length){
+    const p=b.photos.find(x=>x.kind==='real')||b.photos[0];
+    return p&&p.src;
+  }
+  return null;
+}
+function renderFreshman(){
+  const body=$('#freshBody'); if(!body||!FRESH) return;
+  let html='<div style="font-size:11px;color:#6b7c8e;margin-bottom:14px;line-height:1.7">'+
+    escText(FRESH.subtitle)+'</div>';
+  for(const sec of FRESH.sections){
+    html+='<div class="fresh-sec"><h4>'+sec.ic+' '+escText(sec.name)+'</h4>'+
+      '<p class="fsec-desc">'+escText(sec.desc)+'</p><div class="fresh-steps">';
+    for(const st of sec.steps){
+      const src=st.bid?photoForBid(st.bid):null;
+      html+='<div class="fstep" data-bid="'+(st.bid||'')+'" data-spot="'+(st.spot||'')+'">'+
+        '<span class="fs-ic">'+st.ic+'</span><div class="fs-tx">'+
+        '<b>'+escText(st.title)+'</b><small>'+escText(st.tip)+'</small>'+
+        (src?'<img class="fs-photo" src="'+src+'" alt="" loading="lazy">':'')+
+        '<span class="fs-go">📍 点击飞到三维现场 →</span></div></div>';
+    }
+    html+='</div></div>';
+  }
+  body.innerHTML=html;
+  body.querySelectorAll('.fstep').forEach(el=>el.onclick=()=>{
+    const bid=el.dataset.bid, spot=el.dataset.spot;
+    $('#freshPanel').classList.remove('show');
+    if(spot){
+      const s=SPOTS.find(x=>x.id===spot);
+      if(s) goSpot(s);
+    }else if(bid){
+      const b=META&&META.buildings.find(x=>x.id===bid);
+      if(b){ selectBuilding(bid); flyTo([b.x+88,b.height*0.75,-b.y+108],[b.x,b.height*0.48,-b.y],900); }
+    }
+  });
+}
+fetch('./freshman.json').then(r=>r.json()).then(d=>{ FRESH=d; renderFreshman(); }).catch(e=>console.warn('向导数据加载失败',e));
+
+// ---------- 校园学习路线 ----------
+const TOURS=[
+  {id:'newcomer',name:'新生报到线',ic:'🎒',desc:'从南门进校，先认识行政报到点，再穿过教学楼到图书馆，最后看宿舍与食堂。',
+   steps:['pGateS','p00','p02','p07','p04','pDXSY']},
+  {id:'study',name:'研学与科创线',ic:'🔬',desc:'图书馆 → 教学楼 → 实验楼 → 鼎新楼，适合了解学习科研空间。',
+   steps:['p07','p01','p13','pZX','pDX_A','pDX_B']},
+  {id:'life',name:'生活服务线',ic:'🍜',desc:'书院、餐厅、浴池、校医院与商业街，解决"吃喝住行"问题。',
+   steps:['pDXSY','p17','pBATH','pHOSP','pSHOP2','p19']},
+  {id:'photo',name:'打卡摄影线',ic:'📷',desc:'南门钟塔、明湖、弘毅山瀑布，按实景打卡点顺路走。',
+   steps:['gate','lake','waterfall','rockery','pGateS']},
+];
+let tourState=null;
+function spotLabel(id){
+  const s=SPOTS.find(x=>x.id===id);
+  if(s) return s.name;
+  const b=META&&META.buildings.find(x=>x.id===id);
+  return b?b.name:id;
+}
+function renderTourCards(){
+  const grid=$('#tourGrid'); if(!grid) return;
+  grid.innerHTML=TOURS.map(t=>
+    '<div class="tour-card"><div class="tc-h"><span class="ic">'+t.ic+'</span>'+escText(t.name)+'</div>'+
+    '<p>'+escText(t.desc)+'</p><div class="steps">'+
+    t.steps.map((s,i)=>'<span>'+(i+1)+'. '+escText(spotLabel(s))+'</span>').join('')+
+    '</div><button data-tour="'+t.id+'">开始这条路线 →</button></div>').join('');
+  grid.querySelectorAll('button[data-tour]').forEach(btn=>btn.onclick=()=>startTour(btn.dataset.tour));
+}
+function startTour(id){
+  const t=TOURS.find(x=>x.id===id); if(!t) return;
+  tourState={route:t,i:0};
+  $('#tourPanel').classList.remove('show');
+  if(streetMode) exitStreet();
+  showTourStep(0);
+}
+function showTourStep(i){
+  if(!tourState) return;
+  const steps=tourState.route.steps;
+  tourState.i=Math.max(0,Math.min(steps.length-1,i));
+  const id=steps[tourState.i];
+  const spot=SPOTS.find(x=>x.id===id);
+  if(spot){ goSpot(spot); }
+  else{
+    const b=META&&META.buildings.find(x=>x.id===id);
+    if(b){ selectBuilding(id); flyTo([b.x+88,b.height*0.75,-b.y+108],[b.x,b.height*0.48,-b.y],900); }
+  }
+  $('#thStep').textContent=(tourState.i+1)+' / '+steps.length+' · '+tourState.route.name;
+  $('#thName').textContent=spotLabel(id);
+  $('#tourHud').classList.add('show');
+}
+function endTour(){ tourState=null; $('#tourHud').classList.remove('show'); }
+
+// ---------- 建筑搜索 ----------
+let searchItems=[], searchHi=-1;
+function hideSearch(){ const r=$('#searchResults'); if(r) r.classList.remove('show'); searchHi=-1; }
+function runSearch(){
+  const input=$('#bSearch'), box=$('#searchResults');
+  if(!input||!box||!META) return;
+  const q=input.value.trim().toLowerCase();
+  if(!q){ hideSearch(); return; }
+  const hit=b=>[b.id,b.name,b.culture||'',...(b.tags||[])].join(' ').toLowerCase().includes(q);
+  searchItems=[];
+  SPOTS.filter(s=>!s.grp&&s.k==='s'&&s.name.toLowerCase().includes(q))
+    .forEach(s=>searchItems.push(Object.assign({},s,{sub:'实景打卡 · '+s.sub})));
+  META.buildings.filter(hit).slice(0,8).forEach(b=>
+    searchItems.push({id:b.id,k:'b',name:b.name,sub:kindText(b.kind)+' · '+Math.round(b.height)+'m(示意)'}));
+  box.innerHTML=searchItems.length
+    ? searchItems.map((it,i)=>'<div class="gs-item" data-i="'+i+'">'+escText(it.name)+
+        '<small>'+escText(it.sub||'')+'</small></div>').join('')
+    : '<div class="gs-empty">没有找到匹配的楼宇或打卡点</div>';
+  box.classList.add('show');
+  box.querySelectorAll('.gs-item').forEach(el=>el.onclick=()=>pickSearch(parseInt(el.dataset.i)));
+}
+function pickSearch(i){
+  const it=searchItems[i]; if(!it) return;
+  hideSearch(); $('#bSearch').value='';
+  goSpot({id:it.id,k:it.k,name:it.name,sub:it.sub,pos:it.pos,photos:it.photos});
+}
+function bindSearch(){
+  const input=$('#bSearch'), box=$('#searchResults');
+  if(!input||!box) return;
+  input.addEventListener('input',runSearch);
+  input.addEventListener('focus',()=>{ if(input.value.trim()) runSearch(); });
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){ hideSearch(); input.blur(); return; }
+    if(!box.classList.contains('show')||!searchItems.length) return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      searchHi=(searchHi+(e.key==='ArrowDown'?1:-1)+searchItems.length)%searchItems.length;
+      box.querySelectorAll('.gs-item').forEach((el,i)=>el.classList.toggle('on',i===searchHi));
+      const on=box.querySelector('.gs-item.on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest'});
+    }else if(e.key==='Enter'){
+      e.preventDefault(); pickSearch(searchHi>=0?searchHi:0);
+    }
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(!e.target.closest('.gsearch')) hideSearch();
+  });
+  window.addEventListener('keydown',e=>{
+    if(e.key==='/' && document.activeElement!==input && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+      e.preventDefault(); input.focus();
+    }
+    if(e.key==='Escape'){ hideSearch(); if(tourState) endTour(); }
+  });
+}
+
+// ---------- 数据说明 ----------
+function renderAbout(){
+  const box=$('#aboutBody'); if(!box) return;
+  box.innerHTML=
+    '<div class="about-sec"><h4>1. 位置与轮廓</h4><ul>'+
+    '<li>大部分楼栋按学校官方平面图（2025-01 发布）矢量化并配准，误差在米级。</li>'+
+    '<li>校医院、后勤服务楼、幼儿园、浴池、笃行书院馨苑 1-3 栋已按官方图基准逐像素复核。</li>'+
+    '<li class="warn">鼎新楼 A/B 座是新建楼，官方旧平面图未标注，模型中的方位属于推断，不是测绘成果。</li>'+
+    '<li>建树楼按官方平面图标注落位；网络地图 POI 与官方图有冲突时，以用户指定的官方图为准。</li>'+
+    '<li>另用学校官方图库的 34 张航拍与公开实景照片交叉核对：图书馆—明湖—南门中轴、鼎新楼与钟楼、宿舍区与东体育场方位一致；本次未整体平移或旋转模型。</li></ul></div>'+
+    '<div class="about-sec"><h4>2. 高度、楼层与室内</h4><ul>'+
+    '<li>楼层数、层高和总高度均为常见层数示意，不代表实际测绘数据。</li>'+
+    '<li>室内为空间示意，楼层按钮用于理解功能分区，不是完整施工图。</li></ul></div>'+
+    '<div class="about-sec"><h4>3. 照片与效果图</h4><ul>'+
+    '<li>实景照片按楼体题字、门楣招牌逐张核实；曾错标的"宿舍/教学楼/校门"图片已纠正。</li>'+
+    '<li>题字招牌（图书馆「图书馆」、第二食堂「第二食堂/知味轩餐厅」、第三食堂「河南财经政法大学第三餐厅」、南门「河南财经政法大学」）依据官方图库与实景照片补绘，以透明贴图贴在模型对应位置，字形为近似还原、非原碑拓。</li>'+
+    '<li>全部 67 栋楼另有统一风格的 3D 模型效果图，由现有三维模型批量渲染；实景照片始终优先展示。</li>'+
+    '<li class="warn">模型效果图不是实景，轮廓依据官方平面图，楼层/高度为示意；无可确认实景的楼以模型效果图展示，不套用其他楼照片。鼎新楼另有学校官方效果图。</li></ul></div>'+
+    '<div class="about-sec"><h4>4. 地面与植被</h4><ul>'+
+    '<li>地面采用学校官方平面图（已按原图配准）：绿色=草地树木、砖红=跑道运动场、蓝色=明湖鉴湖、白/黄=现有与待建建筑、灰色=道路广场，颜色语义明确；右下「颜色图例」可对照。</li>'+
+    '<li class="warn">1100 棵 3D 树的位置由卫星影像绿色区域自动检测，排除了建筑与操场；树高为影像明度估算，不是逐棵实测。</li>'+
+    '<li>立体景观层（明湖/鉴湖水面、湖中经世亭、垂柳、中轴广场与步道、路灯、花坛、旗杆、行道树）在三维层程序化生成：位置依据卫星影像与官方平面图配准，其中经世亭形制参考学校实景照片（蓝顶白柱八角亭），为示意复原、非测绘成果。</li>'+
+    '<li>工具栏「季节」可切换春夏秋冬：只改树冠/水面/花木配色与光照氛围，不改建筑几何。配色参考学校官方图库的航拍与四季照片——秋季金黄集中在银杏大道和湖岸，冬季保留常绿骨架，不做全园泛黄或纯白。</li>'+
+    '<li>建筑开启柔和阴影与环境反射以增强立体感；光影为渲染效果，不代表特定日期/时刻的真实日照。</li></ul></div>'+
+    '<div class="about-sec"><h4>5. 距离与小地图</h4><ul>'+
+    '<li>小地图使用官方平面图 + 100m 网格 + 动态比例尺。</li>'+
+    '<li>信息卡中的"附近设施"按模型坐标计算直线距离，约 80 m/min 估算步行时间，不是导航路线。</li></ul></div>'+
+    '<div class="about-sec"><h4>6. 怎么继续改进</h4><ul>'+
+    '<li>如果你有更准确的楼名、实景照片或官方平面图更新版，替换 web/realphotos/ 图片或修改 buildings.json 后重新运行脚本即可。</li>'+
+    '<li>所有数据修正都会同步到 publish/ 发布副本。</li></ul></div>';
+}
+
 // ---------- UI ----------
 function kindText(k){
-  return ({library:'图书馆',office:'办公 / 行政',classroom:'教学',lab:'实验 / 科研',
-    canteen:'餐饮',dorm:'学生公寓',museum:'文化展陈',gym:'体育',activity:'学生活动'})[k] || k;
+  return ({library:'图书馆',office:'行政办公',classroom:'教学楼',lab:'实验 / 科研',
+    canteen:'食堂餐饮',dorm:'学生公寓 / 书院',museum:'文化展陈',gym:'体育场馆',
+    activity:'学生活动',innovation:'创新创业',gate:'校门',commercial:'商业服务'})[k] || k;
+}
+// ---------- 面向学生的信息增强 ----------
+function fmtDist(m){
+  return m<1000 ? Math.round(m)+' m' : (m/1000).toFixed(1)+' km';
+}
+function walkMin(m){ return Math.max(1, Math.round(m/80)); } // 约 80 m/min，仅作参考
+function renderVerify(b){
+  const box=$('#iVerify'); if(!box) return;
+  const v=b.verify||{};
+  const lv=v.planLevel||'high';
+  const tag=({high:'官方图配准',medium:'复核落位',inferred:'方位推断'})[lv]||'示意';
+  const cls=({high:'high',medium:'medium',inferred:'inferred'})[lv]||'medium';
+  box.innerHTML='<span class="vtag '+cls+'">'+tag+'</span>'+
+    '<b>位置/轮廓：</b>'+(v.plan||'官方平面图配准')+'　<br>'+
+    '<b>高度/楼层：</b>'+(v.height||'按常见层数示意，非测绘成果')+'　<br>'+
+    '<b>照片：</b>'+(v.photo||'暂无可确认的单体实景');
+}
+function renderTags(b){
+  const box=$('#iTags'); if(!box) return;
+  box.innerHTML=(b.tags||[]).map(t=>'<span>'+escText(t)+'</span>').join('');
+}
+function escText(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function nearestOf(b, kinds){
+  if(!META||!b||!isFinite(b.x)||!isFinite(b.y)) return null;
+  let best=null, bd=Infinity;
+  for(const x of META.buildings){
+    if(x.id===b.id || !kinds.includes(x.kind)) continue;
+    if(!isFinite(x.x)||!isFinite(x.y)) continue;
+    const d=Math.hypot(x.x-b.x,x.y-b.y);
+    if(d<bd){ bd=d; best=x; }
+  }
+  return best?{b:best,d:bd}:null;
+}
+function renderNearby(b){
+  const box=$('#iNearby'); if(!box) return;
+  const groups=[
+    {label:'最近食堂',kinds:['canteen']},
+    {label:'最近出入口',kinds:['gate']},
+    {label:'最近书院/公寓',kinds:['dorm']},
+    {label:'最近图书馆',kinds:['library']},
+  ];
+  const rows=groups.map(g=>{
+    const r=nearestOf(b,g.kinds);
+    if(!r) return '';
+    return '<div class="nb-row"><span>'+g.label+'：<b>'+escText(r.b.name.replace(/（.*?）/g,''))+'</b></span>'+
+      '<em>'+fmtDist(r.d)+' · 约'+walkMin(r.d)+'分钟</em></div>';
+  }).filter(Boolean).join('');
+  box.innerHTML='<div class="nb-title">从这栋楼出发（按模型坐标估算）</div>'+rows+
+    '<div class="nb-note">直线距离估算，不是导航路线；实际步行请以校园道路为准。</div>';
 }
 function selectBuilding(id){
   if(interiorId && interiorId!==id) exitInterior(true);
@@ -682,10 +1168,15 @@ function selectBuilding(id){
   $('#iKind').textContent = kindText(b.kind) + ' · ' + b.floors + ' 层';
   $('#iDesc').textContent = b.desc;
   $('#iInterior').textContent = b.interior;
+  renderVerify(b);
+  renderTags(b);
+  renderNearby(b);
   renderViewer(photosFor(b));
   $('#iMeta').textContent = '位置：' + b.lat.toFixed(6) + '°N, ' + b.lon.toFixed(6) + '°E　|　高度约 ' + b.height + ' m';
   $('#btnInside').textContent = interiorId===id ? '返回外观视角' : '进入内部查看';
   $('#btnInside').className = interiorId===id ? 'warn' : 'primary';
+  $('#btnCompare').style.display = (id==='p07') ? '' : 'none';
+  if(id!=='p07') $('#comparePhoto').classList.remove('show');
   // 恢复建筑模式下的内部按钮行为
   $('#btnInside').onclick=()=>{ if(!selectedId) return; interiorId===selectedId?exitInterior():enterInterior(selectedId); };
   markSpotActive(id);
@@ -739,7 +1230,7 @@ function showFloor(id, f){
     if(f<0){
       // all floors: exploded cutaway, pull back to see the whole stack
       const topY=(b.floors-1)*EXPLODE_GAP;
-      flyTo([b.x+120, topY*0.6+55, gz+150],[b.x, topY*0.5, gz],750);
+      flyTo([b.x+82, topY*0.7, gz+100],[b.x, topY*0.48, gz],750);
     }else{
       // single floor: close view at that level (collapsed position)
       const z=f*FLOOR_H;
@@ -762,7 +1253,7 @@ function enterInterior(id){
   const gz=-b.y;
   const topY=(b.floors-1)*EXPLODE_GAP;
   // fly to a high 3/4 exploded view so every floor's furniture is visible
-  flyTo([b.x+120, topY*0.6+55, gz+150], [b.x, topY*0.5, gz], 1000);
+  flyTo([b.x+82, topY*0.7, gz+100], [b.x, topY*0.48, gz], 1000);
   selectBuilding(id);
 }
 function exitInterior(silent){
@@ -784,8 +1275,10 @@ function resetView(){
   for(const [lid, el] of labels) el.classList.remove('hot');
   markSpotActive(null);
   $('#btnInside').textContent='进入内部查看'; $('#btnInside').className='primary';
+  $('#btnCompare').style.display='none';
+  $('#comparePhoto').classList.remove('show');
   $('#btnInside').onclick=()=>{ if(!selectedId) return; interiorId===selectedId?exitInterior():enterInterior(selectedId); };
-  flyTo([470,520,640],[0,10,0],900);
+  flyTo([60,150,410],[0,15,-60],900);  // v26: 复位到低角度斜视
 }
 // ---------- street-level walk mode ----------
 let streetMode=false, streetYaw=0, streetPitch=0;
@@ -799,11 +1292,11 @@ function enterStreet(){
   streetMode=true;
   controls.enabled=false;
   camTween=null;
-  // start on the central axis road south of library, looking north toward library
-  // world z = (py-312.5)*RES17 (matches gz=-b.y used elsewhere)
-  streetPos.set(-86, EYE, -60);
-  streetYaw=0.6;   // face library from north plaza
-  streetPitch=-0.03;
+  // v32: 起点设在图书馆正南中轴广场，正对图书馆正面与主入口台阶。
+  // 图书馆在原点、正面朝南(世界 +z)，故站在 z=+130 朝 -z 看，yaw≈π。
+  streetPos.set(10, EYE, 265);
+  streetYaw=3.08;   // 朝 -z 略偏西看图书馆正面与中轴
+  streetPitch=0.03;
   applyStreetCam();
   $('#streetUI').classList.add('show');
   $('#btnStreet').textContent='退出街景'; $('#btnStreet').className='warn';
@@ -871,8 +1364,19 @@ function initUI(){
   };
   $('#btnFocus').onclick=()=>{
     const b=META&&META.buildings.find(x=>x.id===selectedId); if(!b) return;
-    flyTo([b.x+180, b.height+120, -b.y+210],[b.x,b.height/2,-b.y],800);
+    flyTo([b.x+92, b.height*0.75, -b.y+112],[b.x,b.height*0.48,-b.y],800);
   };
+  // 图书馆：切到与 web/realphotos/lib_front2.jpg 相近的南侧低角度
+  $('#btnCompare').onclick=()=>{
+    const b=META&&META.buildings.find(x=>x.id==='p07'); if(!b) return;
+    exitInterior(true);
+    boxHelper.visible=false;
+    $('#comparePhoto').classList.add('show');
+    const gz=-b.y;
+    // OrbitControls 限制相机须高于目标；保持 y 差为正，用更远距离换取完整楼体+台阶入镜
+    flyTo([b.x,32,gz-160],[b.x,22,gz],900);
+  };
+  $('#comparePhotoClose').onclick=()=>$('#comparePhoto').classList.remove('show');
   $('#btnClose').onclick=()=>{ exitInterior(true); $('#info').classList.remove('show'); boxHelper.visible=false; selectedId=null; };
   $('#btnReset').onclick=()=>{ if(streetMode) exitStreet(); else resetView(); };
   $('#btnStreet').onclick=()=>{ streetMode?exitStreet():enterStreet(); };
@@ -891,7 +1395,21 @@ function initUI(){
     const p=$('#mapPanel'); p.classList.toggle('collapsed');
     $('#btnMapToggle').textContent=p.classList.contains('collapsed')?'展开':'收起';
   };
+  $('#btnLegendToggle').onclick=()=>{
+    const l=$('#legend'); l.classList.toggle('collapsed');
+    $('#btnLegendToggle').textContent=l.classList.contains('collapsed')?'展开':'收起';
+  };
   $('#btnGallery').onclick=()=>{ location.href='./gallery.html'; };
+  $('#btnFreshman').onclick=()=>{ renderFreshman(); $('#freshPanel').classList.add('show'); };
+  $('#freshClose').onclick=()=>$('#freshPanel').classList.remove('show');
+  $('#btnTour').onclick=()=>{ renderTourCards(); $('#tourPanel').classList.add('show'); };
+  $('#tourClose').onclick=()=>$('#tourPanel').classList.remove('show');
+  $('#btnAbout').onclick=()=>{ renderAbout(); $('#aboutPanel').classList.add('show'); };
+  $('#aboutClose').onclick=()=>$('#aboutPanel').classList.remove('show');
+  $('#thPrev').onclick=()=>{ if(tourState) showTourStep(tourState.i-1); };
+  $('#thNext').onclick=()=>{ if(tourState) showTourStep(tourState.i+1); };
+  $('#thExit').onclick=endTour;
+  bindSearch();
   $('#btnSat').onclick=()=>{ mapVecMode?setMapVec(false):setMapVec(true); };
   buildLabels();
   initMap();
@@ -1045,7 +1563,7 @@ function initMap(){
       ev.stopPropagation();
       if(streetMode) exitStreet();
       selectBuilding(b.id);
-      flyTo([b.x+150,b.height+95,-b.y+175],[b.x,b.height/2,-b.y],900);
+      flyTo([b.x+88,b.height*0.75,-b.y+108],[b.x,b.height*0.48,-b.y],900);
     };
     mapCanvas.appendChild(pin);
     mapPins.set(b.id, pin);
@@ -1056,7 +1574,7 @@ function initMap(){
       const b=META.buildings.find(x=>x.id===el.dataset.id); if(!b) return;
       if(streetMode) exitStreet();
       selectBuilding(b.id);
-      flyTo([b.x+150,b.height+95,-b.y+175],[b.x,b.height/2,-b.y],900);
+      flyTo([b.x+88,b.height*0.75,-b.y+108],[b.x,b.height*0.48,-b.y],900);
     });
   });
   box.addEventListener('wheel',(ev)=>{
@@ -1113,12 +1631,17 @@ function pickAt(x,y){
   const hits=raycaster.intersectObjects(exteriorRoot?[exteriorRoot]:[],true);
   return hits.slice(0,5).map(h=>({name:h.object.name,id:h.object.userData.buildingId||null,d:Math.round(h.distance)}));
 }
+window.__renderDebug = ()=>({shadow:renderer.shadowMap.enabled,
+  shadowType:renderer.shadowMap.type, env:!!scene.environment,
+  exposure:renderer.toneMappingExposure, meshCount:(()=>{let n=0;exteriorRoot?.traverse(o=>{if(o.isMesh)n++});return n})()});
 window.__campusDebug = {selectBuilding, enterInterior, exitInterior, showFloor, resetView, pickAt, enterStreet, exitStreet,
   getMap:()=>null,
   getPinCount:()=>mapPins.size,
   getCamera:()=>camera.position.toArray().map(v=>Math.round(v)),
   getTarget:()=>controls.target.toArray().map(v=>Math.round(v)),
   getBuildingBox:(id)=>{const ms=extByBuilding.get(id)||[];const box=new THREE.Box3();ms.forEach(o=>box.expandByObject(o));return {min:box.min.toArray().map(v=>Math.round(v)),max:box.max.toArray().map(v=>Math.round(v))};},
+  getMaterials:(id)=>{const ms=extByBuilding.get(id)||[];const r=[];ms.forEach(o=>{const m=o.material;if(m&&m.color)r.push({n:o.name,mn:m.name||'',hex:m.color.getHexString()});});return r.slice(0,40);},
+  setCamera:(p,t)=>{camera.position.set(p[0],p[1],p[2]);controls.target.set(t[0],t[1],t[2]);controls.update();},
   getInteriorInfo:()=>{
     const r={};
     for(const [id,rec] of intByBuilding) r[id]={floors:rec.floors.size,visible:rec.root.visible};
@@ -1132,7 +1655,23 @@ if(window.__jumpId){
     if(META && META.buildings.some(b=>b.id===window.__jumpId)){
       selectBuilding(window.__jumpId);
       const b=META.buildings.find(x=>x.id===window.__jumpId);
-      if(b && !isNaN(b.x)){ controls.target.set(b.x, 10, b.y); camera.position.set(b.x+70, 90, b.y+90); }
+      if(b && !isNaN(b.x)){
+        if(b.id==='pGateS'){
+          // v34 南门气派门楼：拉远抬高看全门楼
+          controls.target.set(0, 8, 400);
+          camera.position.set(34, 27, 482);
+        }else if(b.kind==='gate'){
+          controls.target.set(b.x, b.height*0.62, -b.y);
+          camera.position.set(b.x+46, b.height*1.35, -b.y+72);
+        }else if(b.x>150 && b.x<330 && b.y>180 && b.y<255){
+          // v37 鼎新楼：东侧高位看双塔+钟塔+弧形广场全貌，避开前排遮挡
+          controls.target.set(235, 16, -215);
+          camera.position.set(390, 92, -95);
+        }else{
+          controls.target.set(b.x, 10, -b.y);
+          camera.position.set(b.x+88, b.height*0.75, -b.y+108);
+        }
+      }
     }
   }, 1500);
 }

@@ -1,0 +1,32 @@
+{
+  "source": "官方校史/建设资料 + 用户现场核实 + 正面实景照片；v23 覆盖 analyze_library_photos.py 的台阶数",
+  "front": {
+    "visible_floor_bands": 12,
+    "vertical_fin_count": 13,
+    "entrance_width_ratio": 0.375,
+    "stair_steps": 28,
+    "stair_rise_m": 0.16,
+    "stair_tread_m": 0.45,
+    "entry_level": 2,
+    "entry_level_height_m": 4.5
+  },
+  "aerial": {
+    "overhang_ratio": 1.196
+  },
+  "derived": {
+    "facade_tile_floors": 3,
+    "canopy_style": "open_coffer_grid",
+    "rear_auditorium": true,
+    "rear_auditorium_width_ratio": 0.72,
+    "rear_auditorium_depth_m": 16,
+    "rear_auditorium_height_m": 14
+  },
+  "official": {
+    "above_ground_floors": 12,
+    "underground_floors": 1,
+    "building_height_m": 60.06,
+    "floor_area_m2": 47573.78,
+    "first_floor_function": "报告厅",
+    "second_floor_function": "中外文现刊/名著工具书阅览区、学习共享空间"
+  }
+}

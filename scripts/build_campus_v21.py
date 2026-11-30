@@ -14,6 +14,21 @@ OUT = os.path.abspath(os.path.join(ROOT, '..', 'output'))
 WEB = os.path.abspath(os.path.join(ROOT, '..', 'web'))
 os.makedirs(WEB, exist_ok=True)
 
+# 图书馆几何参数：优先使用 v23 现场核实版（28 级台阶 / 二层入口 / 背面报告厅 / 60m 高度），
+# 若不存在则回退到照片分析脚本输出的旧参数。
+LIB_METRICS_PATH = os.path.join(OUT, 'library_metrics_v23.json')
+if not os.path.exists(LIB_METRICS_PATH):
+    LIB_METRICS_PATH = os.path.join(OUT, 'library_metrics.json')
+if os.path.exists(LIB_METRICS_PATH):
+    LIB_METRICS = json.load(open(LIB_METRICS_PATH, encoding='utf-8'))
+else:
+    LIB_METRICS = {
+        'front': {'visible_floor_bands': 12, 'vertical_fin_count': 13,
+                  'entrance_width_ratio': 0.375, 'stair_steps': 7},
+        'aerial': {'overhang_ratio': 1.196},
+        'derived': {'facade_tile_floors': 3, 'canopy_style': 'open_coffer_grid'},
+    }
+
 LAT0, LON0 = 34.7837, 113.8206
 MX = 111320.0 * math.cos(math.radians(LAT0))
 MY = 110570.0
@@ -65,7 +80,7 @@ M = {
  'wall':mat('wall_light_gray',(0.73,0.75,0.77)),
  'band':mat('band_dusty_pink',(0.67,0.51,0.51)),
  'glass':mat('glass_blue',(0.17,0.29,0.44),rough=.2,metal=.3),
- 'roof':mat('roof_light',(0.80,0.82,0.83)),
+ 'roof':mat('roof_light',(0.46,0.52,0.58),rough=.82),  # v26: 深蓝灰屋面，替代发白的纯浅灰
  'roof_blue':mat('roof_blue',(0.22,0.40,0.62)),
  'stone':mat('stone',(0.72,0.71,0.67)),
  'wood':mat('wood',(0.55,0.38,0.24)),
@@ -120,16 +135,29 @@ T = {
  'gym':texmat('fac_office_gym',os.path.join(TEXDIR,'facade_office.jpg')),
 }
 # 知行楼/综合实验楼：实景照片中的橙红格栅 + 灰砖（若照片纹理存在则用）
-_lab_tex=os.path.join(TEXDIR,'facade_teach_gray.jpg')
-T['lab']=texmat('fac_lab_gray',_lab_tex) if os.path.exists(_lab_tex) else T['classroom']
+# 知行楼(综合实验楼)实景为橙红格栅+灰砖塔楼，用照片实测色校准的立面纹理
+_lab_tex=os.path.join(TEXDIR,'facade_lab_red.jpg')
+if not os.path.exists(_lab_tex):
+    _lab_tex=os.path.join(TEXDIR,'facade_teach_gray.jpg')
+T['lab']=texmat('fac_lab_red',_lab_tex)
 T['teach_axis']=texmat('fac_teach_axis',os.path.join(TEXDIR,'facade_teach_axis.jpg'))
 T['teach_gray']=texmat('fac_teach_gray',os.path.join(TEXDIR,'facade_teach_gray.jpg'))
 M['roof_red']=texmat('roof_red_tiles',os.path.join(TEXDIR,'roof_red.jpg'))
 # v18: 新建建筑材质
 M['glass_tower']=mat('glass_tower',(0.30,0.45,0.58),rough=.18,metal=.45)
 M['glass_stripe']=mat('glass_stripe',(0.16,0.26,0.38),rough=.22,metal=.35)
+# v23 鼎新楼官方效果图配色：A座橙红报告厅 / B座灰框橙色竖带
+# v36: 压深橙红——ACES 曝光把浅橙洗成粉白，深一点渲染后才是效果图的砖橙红
+M['dx_orange']=mat('dx_orange',(0.72,0.16,0.05),rough=.72)
+M['dx_orange_dark']=mat('dx_orange_dark',(0.54,0.10,0.03),rough=.75)
+M['dx_gray']=mat('dx_gray',(0.43,0.47,0.50),rough=.82)
+M['dx_white']=mat('dx_white',(0.90,0.90,0.87),rough=.78)
 M['shop_warm']=mat('shop_warm',(0.86,0.72,0.52),rough=.8)
 M['gate_stone']=mat('gate_stone',(0.82,0.80,0.74),rough=.85)
+# v34 南门实景石材：深灰粗砌门柱 + 浅灰连接墙 + 校名石墙
+M['gate_dark']=mat('gate_dark_stone',(0.16,0.18,0.18),rough=.95)
+M['gate_light']=mat('gate_light_stone',(0.76,0.74,0.68),rough=.88)
+M['gate_sign']=mat('gate_sign_stone',(0.68,0.66,0.60),rough=.9)
 T['innovation']=M['glass_tower']
 T['commercial']=M['shop_warm']
 T['activity']=texmat('fac_activity',os.path.join(TEXDIR,'facade_office.jpg'))
@@ -152,9 +180,26 @@ def textured_plane(name, img_path, w, h, z, col):
     o.data.materials.append(m); o.location.z=z
     return o
 
-# Ground = bright official plan (v13 look) — clean 3D sandbox, matches aerial-tone
+# Ground = 明亮航拍风卫星影像（v22）
+# 历史：v14 用真实卫星图但灰暗被用户否；v17 换回彩色平面图但像沙盘示意。
+# 本版由 scripts/make_ground_aerial.py 从同一张卫星图提亮生成，保留真实道路/湖泊/
+# 树冠/草坪，色调接近官网航拍 library_aerial.jpg，配准参数与 sat_ground.jpg 完全一致。
 PLAN_S=1.09; PLAN_CROP_L, PLAN_CROP_T = 85, 440; LIB_PX, LIB_PY = 562, 1214
-_gnd=textured_plane('SITE_full', os.path.join(WEB,'plan_ground.jpg'),
+# v26: 真实航拍色调地面——保留卫星图全部真实纹理细节（道路/树荫/建筑/操场），
+# 但把绿地调成浓郁深绿、水面深青绿，色调对标官网航拍 library_aerial.jpg。
+# 既不是灰蒙卫星图，也不是丢失细节的卡通色块。配准参数不变。
+# v33: 语义化官方平面图底图——用户反馈航拍派生地面"颜色参差、没有标识，
+# 不如官方平面图（绿=草地树木、红=跑道、蓝=湖、白/黄=建筑）"。换回学校官方
+# 平面图配准版 plan_ground.jpg：配色语义明确且自带建筑名称标注。配准参数
+# (1100x1220, PLAN_S=1.09) 本就是为该图设计，与航拍图同比例，可直接替换。
+_GROUND = os.path.join(WEB,'plan_ground.jpg')
+if not os.path.exists(_GROUND):
+    _GROUND = os.path.join(WEB,'plan_ground_clean.jpg')
+if not os.path.exists(_GROUND):
+    _GROUND = os.path.join(WEB,'ground_garden.jpg')  # 回退到 v32 园林底图
+if not os.path.exists(_GROUND):
+    _GROUND = os.path.join(WEB,'ground_aerial_true.jpg')
+_gnd=textured_plane('SITE_full', _GROUND,
                1100*PLAN_S, 1220*PLAN_S, -0.15, site_col)
 # align ground center with world coords (plan crop center relative to library origin)
 _gnd.location.x=(PLAN_CROP_L+550-LIB_PX)*PLAN_S
@@ -277,6 +322,12 @@ def add_prism_ring(name, outer, inner, height, material, col, z0=0, v_repeat=3):
     o=bpy.data.objects.new(name,mesh); col.objects.link(o); o.data.materials.append(material)
     return o
 
+def add_arc_band(name, cx, cy, r_in, r_out, a0, a1, height, material, col, z0=0, seg=28):
+    """同心圆弧带（扇形环），用于下沉广场弧形台阶。角度为平面 x/y 弧度。"""
+    outer=[(cx+r_out*math.cos(a0+(a1-a0)*k/seg), cy+r_out*math.sin(a0+(a1-a0)*k/seg)) for k in range(seg+1)]
+    inner=[(cx+r_in*math.cos(a1-(a1-a0)*k/seg), cy+r_in*math.sin(a1-(a1-a0)*k/seg)) for k in range(seg+1)]
+    return add_prism_ring(name, outer, inner, height, material, col, z0=z0, v_repeat=2)
+
 def add_frustum(name,cx,cy,bx,by,tx,ty,z0,z1,material,col):
     verts=[(cx-bx,cy-by,z0),(cx+bx,cy-by,z0),(cx+bx,cy+by,z0),(cx-bx,cy+by,z0),
            (cx-tx,cy-ty,z1),(cx+tx,cy-ty,z1),(cx+tx,cy+ty,z1),(cx-tx,cy+ty,z1)]
@@ -344,7 +395,10 @@ for b in BUILDINGS:
     b['x'],b['y']=cx,cy
     parent=empty('GRP_'+name,build_col)
     fmat=T.get(b['kind'],T['classroom'])
-    if b.get('facade')=='axis': fmat=T['teach_axis']
+    if b['id']=='pDX_A': fmat=M['dx_orange']   # 鼎新楼A座：官方效果图橙红体量
+    elif b['id']=='pDX_B': fmat=M['dx_gray']   # 鼎新楼B座：官方效果图灰框+橙色竖带
+    elif b['id']=='pZX': fmat=T['lab']  # 知行楼：实景橙红格栅，优先按建筑身份取纹理
+    elif b.get('facade')=='axis': fmat=T['teach_axis']
     elif b.get('facade')=='gray': fmat=T['teach_gray']
     elif b.get('facade')=='glass': fmat=T['innovation']
     elif b.get('facade')=='shop': fmat=T['commercial']
@@ -357,46 +411,137 @@ for b in BUILDINGS:
         add_facade_edges(name,inner,b['height'],build_col,parent,b['floors'])
         add_roof_details(name,pts,b,build_col,parent)
     elif b['kind']=='library':
-        # 图书馆真实形态（据官网航拍）：矩形塔楼 + 顶部巨大方形挑檐平顶
-        body=add_prism('B_library_body',pts,b['height'],T['library'],build_col,
-                       v_repeat=b['floors']/2)
+        # ===== 图书馆：几何参数由 scripts/analyze_library_photos.py 从真实照片反推 =====
+        # 正面照检出 12 道层间带（与 b.floors 一致）、13 根竖向石肋、入口宽约 0.375×楼宽；
+        # 航拍图量得屋盖半宽/楼体半宽 = 1.196，故挑檐外扩取 1.20。
+        lm_front = LIB_METRICS['front']
+        lm_aerial = LIB_METRICS['aerial']
+        lm_derived = LIB_METRICS['derived']
+        overhang = lm_aerial['overhang_ratio']
+        fin_count = max(6, int(lm_front['vertical_fin_count']))
+        entrance_ratio = lm_front['entrance_width_ratio']
+        stair_steps = max(5, int(lm_front['stair_steps']))
+        rise = float(lm_front.get('stair_rise_m', 0.16))
+        tread = float(lm_front.get('stair_tread_m', 0.45))
+        base_h = float(lm_front.get('entry_level_height_m', 4.5))
+        tile_floors = max(1, int(lm_derived['facade_tile_floors']))
+        bx, by = (max(xs)-min(xs))/2, (max(ys)-min(ys))/2
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+
+        # 一层为报告厅/门厅基座，二层起为阅览层：先做实体基座，主体从二层标高起。
+        add_prism('B_library_podium',pts,base_h,M['gate_stone'],build_col).parent=parent
+        body=add_prism('B_library_body',pts,b['height']-base_h,T['library'],build_col,
+                       z0=base_h, v_repeat=max(1, round(b['floors']/float(tile_floors))))
         body.parent=parent
-        bx,by=(max(xs)-min(xs))/2,(max(ys)-min(ys))/2
-        # 顶部大挑檐：四周外扩的矩形板，如同一个大屋盖扣在塔楼上
-        e=1.20  # 挑檐外扩系数（真实照片外扩明显）
-        eave=[(cx+(x-cx)*e, cy+(y-cy)*e) for x,y in pts]
-        add_prism('B_library_eaves',eave,3.2,M['trim'],build_col,z0=b['height']-1).parent=parent
-        # 挑檐下方一圈深灰玻璃带（真实照片中挑檐下有深色格栅层）
-        eave2=[(cx+(x-cx)*(e-0.02), cy+(y-cy)*(e-0.02)) for x,y in pts]
-        add_prism('B_library_eaveglass',eave2,2.4,M['glass2'],build_col,z0=b['height']-4.2).parent=parent
-        # 挑檐边缘的格栅竖线（真实照片中屋盖边缘的密肋）
-        for i in range(len(eave)):
-            x1,y1=eave[i]; x2,y2=eave[(i+1)%len(eave)]
-            for k in range(1,7):
-                t=k/7.0
-                gx=x1+(x2-x1)*t; gy=y1+(y2-y1)*t
-                add_box('B_library_eavefin_%d_%d'%(i,k),(gx,gy,b['height']-0.2),(1.2,1.2,3.4),M['trim'],build_col,parent)
-        # 平屋顶面 + 屋顶设备
-        add_prism('B_library_roof',pts,1.2,M['roof'],build_col,z0=b['height']+2.2).parent=parent
-        # 主入口门廊（南侧）
-        ey=min(ys)
-        add_box('B_library_portico',(cx,ey-3,6),(bx*0.55,6,11),M['trim'],build_col,parent)
+
+        # 1) 竖向石材肋：正面照片可见密集白肋，四面都做，角度变化时才不会像方盒子
+        fin_h = b['height'] - base_h - 3.2
+        fin_z = base_h + fin_h/2
+        for k in range(fin_count):
+            fx = x0 + (k+0.5)/fin_count*(x1-x0)
+            add_box('B_library_fin_s_%d'%k,(fx,y0-0.45,fin_z),
+                    (0.85,0.9,fin_h),M['trim'],build_col,parent)
+            add_box('B_library_fin_n_%d'%k,(fx,y1+0.45,fin_z),
+                    (0.85,0.9,fin_h),M['trim'],build_col,parent)
+        n_side = max(6, int(fin_count*by/bx))
+        for k in range(n_side):
+            fy = y0 + (k+0.5)/n_side*(y1-y0)
+            add_box('B_library_fin_w_%d'%k,(x0-0.45,fy,fin_z),
+                    (0.9,0.85,fin_h),M['trim'],build_col,parent)
+            add_box('B_library_fin_e_%d'%k,(x1+0.45,fy,fin_z),
+                    (0.9,0.85,fin_h),M['trim'],build_col,parent)
+
+        # 2) 层间深色横带：正面照检出 12 道，实体线脚让"很多层"在远景也读得出来
+        for f in range(1, b['floors']):
+            z = base_h + f*(b['height']-base_h)/float(b['floors'])
+            add_box('B_library_band_s_%d'%f,(cx,y0-0.5,z),
+                    ((x1-x0)*0.99,0.55,0.7),M['glass'],build_col,parent)
+            add_box('B_library_band_n_%d'%f,(cx,y1+0.5,z),
+                    ((x1-x0)*0.99,0.55,0.7),M['glass'],build_col,parent)
+            add_box('B_library_band_w_%d'%f,(x0-0.5,cy,z),
+                    (0.55,(y1-y0)*0.99,0.7),M['glass'],build_col,parent)
+            add_box('B_library_band_e_%d'%f,(x1+0.5,cy,z),
+                    (0.55,(y1-y0)*0.99,0.7),M['glass'],build_col,parent)
+
+        # 3) 顶部巨大开放式格栅挑檐：深色凹层 + 白色密肋 + 薄屋盖板
+        eave=[(cx+(x-cx)*overhang, cy+(y-cy)*overhang) for x,y in pts]
+        eave_x0,eave_x1=min(p[0] for p in eave),max(p[0] for p in eave)
+        eave_y0,eave_y1=min(p[1] for p in eave),max(p[1] for p in eave)
+        glassband=[(cx+(x-cx)*(overhang-0.03), cy+(y-cy)*(overhang-0.03)) for x,y in pts]
+        add_prism('B_library_eaveglass',glassband,2.8,M['glass2'],build_col,
+                  z0=b['height']-3.8).parent=parent
+        add_prism('B_library_canopy',eave,0.9,M['trim'],build_col,
+                  z0=b['height']-0.4).parent=parent
+        for k in range(1,10):
+            gx=eave_x0+(eave_x1-eave_x0)*k/10.0
+            add_box('B_library_coffer_x_%d'%k,(gx,(eave_y0+eave_y1)/2,b['height']-1.9),
+                    (0.5,eave_y1-eave_y0,2.6),M['trim'],build_col,parent)
+        for k in range(1,10):
+            gy=eave_y0+(eave_y1-eave_y0)*k/10.0
+            add_box('B_library_coffer_y_%d'%k,((eave_x0+eave_x1)/2,gy,b['height']-1.9),
+                    (eave_x1-eave_x0,0.5,2.6),M['trim'],build_col,parent)
+        add_prism('B_library_roof',eave,0.6,M['roof'],build_col,z0=b['height']+0.5).parent=parent
+
+        # 4) 主入口：二层标高门廊 + 现场核实的 28 级大台阶（一层报告厅基座之上）
+        pw=(x1-x0)*entrance_ratio
+        add_box('B_library_portico',(cx,y0-3,base_h+5.5),(pw,6,11),M['trim'],build_col,parent)
         for k in (-1,0,1):
-            add_cyl('B_library_col_%d'%k,(cx+k*bx*0.18,ey-5.5,6.5),0.6,11,M['trim'],build_col,parent=parent)
-        add_roof_details(name,pts,b,build_col,parent)
+            add_cyl('B_library_col_%d'%k,(cx+k*pw*0.32,y0-5.5,base_h+5.5),0.6,11,M['trim'],build_col,parent=parent)
+        # 门廊后玻璃门（位于二层）
+        add_box('B_library_entry_glass',(cx,y0+0.2,base_h+3.0),(pw*0.72,0.8,6.0),M['glass2'],build_col,parent)
+        sw=pw*1.45
+        add_box('B_library_upper_landing',(cx,y0-7.6,base_h/2),
+                (sw+4,3.2,base_h),M['stair'],build_col,parent)
+        run=stair_steps*tread
+        for s in range(stair_steps):
+            h=(s+1)*rise
+            sy=y0-9.2-(stair_steps-1-s)*tread
+            add_box('B_library_grand_stair_%02d'%s,(cx,sy,h/2),
+                    (sw+tread*(stair_steps-1-s)*0.05,tread*1.05,h),M['stair'],build_col,parent)
+        add_box('B_library_stairwall_l',(cx-sw/2-0.8,y0-9.2-run/2,(base_h+2)/2),
+                (1.0,run+1.5,base_h+2),M['trim'],build_col,parent)
+        add_box('B_library_stairwall_r',(cx+sw/2+0.8,y0-9.2-run/2,(base_h+2)/2),
+                (1.0,run+1.5,base_h+2),M['trim'],build_col,parent)
+        # 两侧无障碍坡道（示意）
+        for side in (-1,1):
+            add_box('B_library_ramp_%s'%('l' if side<0 else 'r'),
+                    (cx+side*(sw/2+3.5),y0-9.2-run/2,base_h/2),
+                    (3.0,run+1.0,base_h),M['stair'],build_col,parent)
+
+        # 5) 背面大报告厅：一层附属体量，北侧突出；二层以上才是主阅览楼
+        if lm_derived.get('rear_auditorium'):
+            aw=(x1-x0)*float(lm_derived.get('rear_auditorium_width_ratio',0.72))
+            ad=float(lm_derived.get('rear_auditorium_depth_m',16))
+            ah=float(lm_derived.get('rear_auditorium_height_m',14))
+            ax0,ax1=cx-aw/2,cx+aw/2
+            ay0,ay1=y1-1.0,y1+ad
+            aud=[(ax0,ay0),(ax1,ay0),(ax1,ay1-4),(ax1-4,ay1),(ax0+4,ay1),(ax0,ay1-4)]
+            add_prism('B_library_auditorium',aud,ah,T['library'],build_col).parent=parent
+            aud_eave=[(cx+(x-cx)*1.05, y1+(y-y1)*1.05) for x,y in aud]
+            add_prism('B_library_auditorium_roof',aud_eave,1.0,M['roof'],build_col,z0=ah).parent=parent
+            add_box('B_library_auditorium_glass',(cx,ay0-0.4,ah*0.54),
+                    (aw*0.7,0.8,ah*0.42),M['glass2'],build_col,parent)
+            for k in range(5):
+                gx=ax0+(k+0.5)*aw/5
+                add_box('B_library_auditorium_fin_%d'%k,(gx,ay0-0.6,ah/2),
+                        (0.7,0.9,ah-1.5),M['trim'],build_col,parent)
     else:
-        body=add_prism('B_%s_body'%name,pts,b['height'],fmat,build_col,
-                       v_repeat=b['floors']/2)
-        body.parent=parent
-        if b['roof']=='blue':
-            add_prism('B_%s_roof'%name,pts,2.2,M['roof_blue'],build_col,z0=b['height']).parent=parent
-        elif b['kind']=='dorm':
-            # 宿舍坡屋顶（红瓦）——卫星影像中宿舍区明显红顶
-            bx,by=(max(xs)-min(xs))/2,(max(ys)-min(ys))/2
-            add_frustum('B_%s_roof'%name,cx,cy,bx,by,bx*0.82,by*0.8,
-                        b['height'],b['height']+3.5,M['roof_red'],build_col).parent=parent
-        else:
-            add_prism('B_%s_roof'%name,pts,1.6,M['roof'],build_col,z0=b['height']).parent=parent
+        # v34: 校门(gate)不生成通用实心 body 方盒（否则门被堵成一堵白墙），
+        # 门楼结构在下方 kind=='gate' 分支单独生成。
+        if b['kind']!='gate':
+            body=add_prism('B_%s_body'%name,pts,b['height'],fmat,build_col,
+                           v_repeat=b['floors']/2)
+            body.parent=parent
+        if b['kind']!='gate':   # v34: 校门屋顶由门楼分支单独生成
+            if b['roof']=='blue':
+                add_prism('B_%s_roof'%name,pts,2.2,M['roof_blue'],build_col,z0=b['height']).parent=parent
+            elif b['kind']=='dorm':
+                # 宿舍坡屋顶（红瓦）——卫星影像中宿舍区明显红顶
+                bx,by=(max(xs)-min(xs))/2,(max(ys)-min(ys))/2
+                add_frustum('B_%s_roof'%name,cx,cy,bx,by,bx*0.82,by*0.8,
+                            b['height'],b['height']+3.5,M['roof_red'],build_col).parent=parent
+            else:
+                add_prism('B_%s_roof'%name,pts,1.6,M['roof'],build_col,z0=b['height']).parent=parent
         # v12: 教学楼真实特征——大挑檐 + 檐下玻璃带 + 南向入口雨棚 + 立面竖鳍
         if b['kind'] in ('classroom','lab') or b.get('facade') in ('axis','gray'):
             bx,by=(max(xs)-min(xs))/2,(max(ys)-min(ys))/2
@@ -410,32 +555,132 @@ for b in BUILDINGS:
             add_box('B_%s_canopy'%name,(cx,ey-3.4,6.0),(bx*0.34,6.5,0.9),M['trim'],build_col,parent)
             for k in (-1,1):
                 add_cyl('B_%s_col_%d'%(name,k),(cx+k*bx*0.14,ey-5.6,3.0),0.5,6,M['trim'],build_col,parent=parent)
-        # ===== v18: 新建建筑立体化特征 =====
-        if b['kind']=='innovation':
-            # 大学生科创中心(鼎新楼)：玻璃幕墙塔楼 + 竖向深色格栅 + 顶部退台塔冠 + 入口大堂
+        # v22: 第一/第二教学楼外侧玻璃塔楼（实景照片可见，文韬楼在西侧、文锦楼在东侧）
+        if name in ('p01','p02'):
+            sx = 1 if name=='p01' else -1
+            tx = sx * 148.0
+            th = b['height'] + 5.5
+            tower=[(tx-8.0,-158.0),(tx+8.0,-158.0),(tx+8.0,-127.0),(tx-8.0,-127.0)]
+            add_prism('B_%s_glass_tower'%name,tower,th,M['glass_tower'],build_col).parent=parent
+            add_prism('B_%s_glass_tower_cap'%name,tower,1.0,M['trim'],build_col,z0=th).parent=parent
+            for k in range(7):
+                fx=tx-7.0+k*2.3
+                add_box('B_%s_tower_fin_s_%d'%(name,k),(fx,-158.45,th/2),
+                        (0.55,0.85,th-1.5),M['glass_stripe'],build_col,parent)
+                add_box('B_%s_tower_fin_n_%d'%(name,k),(fx,-126.55,th/2),
+                        (0.55,0.85,th-1.5),M['glass_stripe'],build_col,parent)
+        # ===== v23: 鼎新楼按学校官网开工仪式官方效果图重建（A/B 两座，地上五层） =====
+        if name in ('pDX_A','pDX_B'):
             bx,by=(max(xs)-min(xs))/2,(max(ys)-min(ys))/2
-            # 竖向玻璃条（沿四边密肋，突出高层挺拔感）
-            for i in range(len(pts)):
-                x1,y1=pts[i]; x2,y2=pts[(i+1)%len(pts)]
-                seg=9
-                for k in range(1,seg):
-                    t=k/seg; fx=x1+(x2-x1)*t; fy=y1+(y2-y1)*t
-                    add_box('B_%s_vfin_%d_%d'%(name,i,k),(fx,fy,b['height']/2),(1.5,1.5,b['height']-2),M['glass_stripe'],build_col,parent)
-            # 顶部退台塔冠
+            ey,ny=min(ys),max(ys)
+            # v31 修复：x0/x1/y0/y1 此前是图书馆分支残留的全局变量，
+            # 导致侧肋/橙块/钟塔被放到图书馆旁（x≈-37~38），楼看着"没建好"。
+            x0,x1,y0,y1=min(xs),max(xs),min(ys),max(ys)
+            if name=='pDX_A':
+                # A座（效果图左侧）：大面积橙红报告厅/音乐厅体量，左缘白色竖肋，
+                # 顶部多个橙红立方体量，正中玻璃大厅入口。
+                for k in range(12):
+                    fy=ey+2+k*(by*2-4)/12
+                    add_box('B_pDX_A_sidefin_%d'%k,(x0-0.5,fy,10.5),
+                            (0.9,2.0,21),M['dx_white'],build_col,parent)
+                # 正面密集橙红格栅块（效果图立面肌理）——覆盖整个南立面
+                for row in range(3):
+                    for k in range(10):
+                        fx=x0+3+k*(bx*2-6)/10
+                        add_box('B_pDX_A_orangeblock_%d_%d'%(row,k),(fx,ey-0.6,7+row*4.2),
+                                (2.0,1.0,3.4),M['dx_orange_dark'],build_col,parent)
+                # 顶部橙红立方体量（效果图显著特征：屋顶突出几个橙红方块）
+                for k,(ox,oy,w,d) in enumerate([(-16,-6,10,8),(-2,-9,9,7),(13,-5,11,8),(20,6,7,6)]):
+                    add_box('B_pDX_A_roofbox_%d'%k,(cx+ox,cy+oy,b['height']+2.0),
+                            (w,d,4.0),M['dx_orange'],build_col,parent)
+                # 正中玻璃大厅入口 + 白色门廊
+                add_box('B_pDX_A_front',(cx,ey-7,3.5),(bx*1.2,7,7),M['dx_white'],build_col,parent)
+                add_box('B_pDX_A_frontglass',(cx,ey-10.6,3.8),(bx*0.95,0.8,6.0),M['glass2'],build_col,parent)
+                # 钟塔：效果图标志性竖向构件——位于两座之间、更高更醒目，橙红竖带+白色塔身+时钟
+                tx,ty=x1+2.5,ey+8
+                tower=[(tx-3.5,ty-3.5),(tx+3.5,ty-3.5),(tx+3.5,ty+3.5),(tx-3.5,ty+3.5)]
+                add_prism('B_pDX_A_clocktower',tower,44,M['dx_white'],build_col).parent=parent
+                add_box('B_pDX_A_clockface',(tx,ty-3.7,36),(3.2,0.5,3.2),M['glass_stripe'],build_col,parent)
+                add_box('B_pDX_A_clockstripe',(tx+3.7,ty,22),(0.9,2.4,44),M['dx_orange'],build_col,parent)
+                # 中央下沉广场：同心弧带台阶（对照效果图的多层弧形看台）
+                # v37 修正：A/B 两座整体北移到 y=185~245、净距拉到 30m，
+                # 广场中心随之移到两楼正前方 (235,162)，弧朝北开口对着两楼。
+                pcx,pcy=235,162
+                for i in range(7):
+                    r=14+i*3.2
+                    # 朝北的半圆弧(45°~135°)，让弧面正对 A/B 两楼之间的入口
+                    add_arc_band('B_DX_plaza_arc_%d'%i,pcx,pcy,r,r+2.4,
+                                 math.radians(35),math.radians(145),
+                                 0.35+i*0.28,M['stair'],build_col,z0=0.03)
+                # 弧带中间的圆形下沉铺装
+                # v37: 中心铺装改用与弧带一致的石色，避免 ACES 曝光下发白像"飞碟"
+                add_cyl('B_DX_plaza_center',(pcx,pcy,0.16),10,0.32,M['stair'],build_col,vertices=32,parent=parent)
+            else:
+                # B座：灰色框架 + 橙红竖带 + 玻璃窗格 + 首层玻璃大堂 + 屋顶天窗
+                for f in range(1,5):
+                    z=f*b['height']/5
+                    add_box('B_pDX_B_band_%d'%f,(cx,ey-0.4,z),(bx*2,0.8,0.6),M['dx_white'],build_col,parent)
+                for k in range(8):
+                    fx=x0+3+k*(bx*2-6)/8
+                    add_box('B_pDX_B_orange_%d'%k,(fx,ey-0.55,10.5),
+                            (1.0,0.8,18),M['dx_orange'],build_col,parent)
+                    for f in range(4):
+                        add_box('B_pDX_B_window_%d_%d'%(k,f),(fx+1.6,ey-0.6,3+f*4.2),
+                                (2.4,0.7,2.6),M['glass2'],build_col,parent)
+                add_box('B_pDX_B_lobby',(cx,ey-4,3.2),(bx*1.7,7,6.4),M['glass2'],build_col,parent)
+                add_box('B_pDX_B_canopy',(cx,ey-7.2,4.2),(22,6,1.1),M['dx_orange'],build_col,parent)
+                for k in range(4):
+                    add_box('B_pDX_B_skylight_%d'%k,(x0+8+k*12,ny-8,b['height']+0.8),
+                            (8,6,1.5),M['glass2'],build_col,parent)
+        elif b['kind']=='innovation':
+            bx,by=(max(xs)-min(xs))/2,(max(ys)-min(ys))/2
             crown=[(cx+(x-cx)*0.74, cy+(y-cy)*0.74) for x,y in pts]
             add_prism('B_%s_crown'%name,crown,7.5,M['glass_stripe'],build_col,z0=b['height']).parent=parent
-            add_prism('B_%s_crowncap'%name,crown,1.2,M['trim'],build_col,z0=b['height']+7.5).parent=parent
-            # 玻璃大堂（南侧）
-            ey=min(ys)
-            add_box('B_%s_lobby'%name,(cx,ey-4,8),(bx*0.6,7,13),M['glass2'],build_col,parent)
-            add_prism('B_%s_lobbytop'%name,pts,1.0,M['trim'],build_col,z0=b['height']*0.32).parent=parent
+            add_box('B_%s_lobby'%name,(cx,min(ys)-4,8),(bx*0.6,7,13),M['glass2'],build_col,parent)
         elif b['kind']=='gate':
-            # 校门：两侧门柱 + 横梁门楼 + 顶檐（东南西北四门可辨识）
-            bx,by=(max(xs)-min(xs))/2,(max(ys)-min(ys))/2
-            for s in (-1,1):
-                add_box('B_%s_pier_%d'%(name,s),(cx+s*bx*0.62,cy,5.5),(4.5,5.0,11),M['gate_stone'],build_col,parent)
-            add_box('B_%s_beam'%name,(cx,cy,10.5),(bx*1.45,4.0,2.2),M['gate_stone'],build_col,parent)
-            add_box('B_%s_cap'%name,(cx,cy,12.2),(bx*1.6,5.2,1.1),M['roof_blue'],build_col,parent)
+            if name=='pGateS':
+                # v35 南门：严格按 south_gate.jpg 实景布局复原
+                # 实景：两侧深灰粗石梯形门柱(顶有圆孔)夹着完全敞开的行车道(可直视图书馆)；
+                # 刻校名的浅色矮石碑是【独立石碑】，立在大门外【侧】椭圆形草坪花坛中央，
+                # 车流从石碑两侧绕行——绝不横跨门口堵住车道。
+                bx,by=(max(xs)-min(xs))/2,(max(ys)-min(ys))/2   # bx=23
+                # --- 两侧梯形门柱（保留）：底 8m 宽, 顶 13m 宽, 高 13m ---
+                for s in (-1,1):
+                    col_x = cx + s*(bx-7.0)   # 门柱中心靠外 ±16
+                    base=[(col_x-4.0,cy-3.5),(col_x+4.0,cy-3.5),
+                          (col_x+4.0,cy+3.5),(col_x-4.0,cy+3.5)]
+                    top =[(col_x-6.5,cy-4.5),(col_x+6.5,cy-4.5),
+                          (col_x+6.5,cy+4.5),(col_x-6.5,cy+4.5)]
+                    add_prism('B_pGateS_tower_low_%d'%s, base, 7.0, M['gate_dark'], build_col, z0=0)
+                    add_prism('B_pGateS_tower_top_%d'%s, top, 6.0, M['gate_dark'], build_col, z0=7.0)
+                    # 顶部圆形镂空：实景是深灰石柱正面开一个圆孔(如铜钱)，非平放圆盘。
+                    # 朝南(朝相机)的竖直面上贴浅色石框 + 深色圆孔。
+                    frame=add_box('B_pGateS_topframe_%d'%s,(col_x,cy-4.6,12.6),(7.0,0.5,4.2),M['gate_light'],build_col,parent)
+                    hole=add_cyl('B_pGateS_roundhole_%d'%s,(col_x,cy-4.9,12.6),1.6,0.5,M['gate_dark'],build_col,parent=parent)
+                    hole.rotation_euler[0]=math.pi/2   # 圆柱轴由 z 转到 y，圆面朝南(相机)
+                    add_box('B_pGateS_window_%d'%s,(col_x-s*3.0,cy,5.0),(0.4,3.0,6.0),M['glass_stripe'],build_col,parent)
+                # --- 门外椭圆形草坪花坛 ---
+                # GLB y 越小=越靠校园外侧(南)/越靠路面；v36 按用户要求把花坛+石碑
+                # 整体再往路前移：中心从 cy-13 前移到 cy-28，石碑始终在花坛正中。
+                fy = cy - 28.0
+                rx, ry = 13.0, 4.6
+                bed=[(cx+rx*math.cos(2*math.pi*k/24), fy+ry*math.sin(2*math.pi*k/24)) for k in range(24)]
+                add_prism('B_pGateS_flowerbed', bed, 0.25, M['court'], build_col, z0=0.04)
+                # 花坛浅色石质路缘（大一圈的环）
+                orx,ory=rx+0.9,ry+0.9
+                outer=[(cx+orx*math.cos(2*math.pi*k/24), fy+ory*math.sin(2*math.pi*k/24)) for k in range(24)]
+                add_prism_ring('B_pGateS_bedkerb', outer, bed, 0.28, M['gate_light'], build_col, z0=0.02)
+                # --- 独立校名石碑：花坛中央, 浅石深字, 高约 3.5m ---
+                add_box('B_pGateS_stele',(cx,fy,1.75),(17.0,1.2,3.5),M['gate_sign'],build_col,parent)
+                add_box('B_pGateS_stelecap',(cx,fy,3.6),(17.6,1.5,0.3),M['gate_light'],build_col,parent)
+                add_box('B_pGateS_stelebase',(cx,fy,0.42),(18.2,1.8,0.45),M['gate_light'],build_col,parent)
+            else:
+                # 校门：两侧门柱 + 横梁门楼 + 顶檐（其余门可辨识）
+                bx,by=(max(xs)-min(xs))/2,(max(ys)-min(ys))/2
+                for s in (-1,1):
+                    add_box('B_%s_pier_%d'%(name,s),(cx+s*bx*0.62,cy,5.5),(4.5,5.0,11),M['gate_stone'],build_col,parent)
+                add_box('B_%s_beam'%name,(cx,cy,10.5),(bx*1.45,4.0,2.2),M['gate_stone'],build_col,parent)
+                add_box('B_%s_cap'%name,(cx,cy,12.2),(bx*1.6,5.2,1.1),M['roof_blue'],build_col,parent)
         elif b['kind']=='commercial':
             # 商业街：低层商铺 + 连续骑楼雨棚 + 招牌色带
             ey=min(ys); bx=(max(xs)-min(xs))/2
@@ -448,14 +693,89 @@ for b in BUILDINGS:
             bx,by=(max(xs)-min(xs))/2,(max(ys)-min(ys))/2
             add_frustum('B_%s_gymroof'%name,cx,cy,bx,by,bx*0.9,by*0.78,
                         b['height'],b['height']+5.0,M['roof_blue'],build_col).parent=parent
-        add_roof_details(name,pts,b,build_col,parent)
+        if b['kind']!='gate':   # v34: 校门不加通用屋顶设备/女儿墙
+            add_roof_details(name,pts,b,build_col,parent)
 
-# ---------- landscape: real satellite底图已含湖泊/道路/运动场/绿化，仅保留图书馆广场 ----------
+# ---------- landscape ----------
 site_parent=empty('GRP_landscape',site_col)
 lx,ly=0,0
-# v14: 白色圆盘广场环移除——卫星图地面已含真实图书馆广场与绿地
-# add_ring('SITE_lib_plaza_outer',lx,ly,46,74,0.35,M['plaza'],site_col,site_parent)
-# add_ring('SITE_lib_plaza_inner',lx,ly,40,46,0.4,M['trim'],site_col,site_parent)
+
+# v22 立体植被：卫星图地面树冠是俯视贴图，斜视角下显得平。
+# 用 scripts/make_vegetation.py 从真实卫星影像绿区检测的树位，批量生成树干+树冠，
+# 让斜视角有真实树林层次。用合并网格避免上千次 bpy.ops。
+VEG_PATH = os.path.join(OUT, 'vegetation.json')
+if os.path.exists(VEG_PATH):
+    _veg = json.load(open(VEG_PATH, encoding='utf-8'))['trees']
+    # 三种自然绿的树冠材质（按卫星明度分深浅）+ 树干
+    _crown_mats = [
+        mat('crown_dark', (0.16, 0.34, 0.17), rough=.95),
+        mat('crown_mid',  (0.24, 0.45, 0.22), rough=.95),
+        mat('crown_light',(0.34, 0.54, 0.28), rough=.95),
+    ]
+    _trunk_mat = mat('trunk_v22', (0.32, 0.24, 0.17), rough=1.0)
+
+    # 手工构建：每棵树 = 树干(6边柱) + 树冠(8边锥/球组合)，按树高分 3 档材质
+    tverts, tfaces, tslots = [], [], []
+    slotmap = {}
+    def _slot(m):
+        k = m.name
+        if k not in slotmap:
+            slotmap[k] = len(tslots); tslots.append(m)
+        return slotmap[k]
+    def _add_cyl(cx, cy, z0, r, h, mi, n=6):
+        base = len(tverts)
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            tverts.append((cx + r*math.cos(a), cy + r*math.sin(a), z0))
+            tverts.append((cx + r*math.cos(a), cy + r*math.sin(a), z0 + h))
+        for k in range(n):
+            j = (k+1) % n
+            tfaces.append(((base+2*k, base+2*j, base+2*j+1, base+2*k+1), mi))
+    def _add_cone(cx, cy, z0, r, h, mi, n=8):
+        base = len(tverts)
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            tverts.append((cx + r*math.cos(a), cy + r*math.sin(a), z0))
+        tip = len(tverts); tverts.append((cx, cy, z0 + h))
+        for k in range(n):
+            j = (k+1) % n
+            tfaces.append(((base+k, base+j, tip), mi))
+    def _add_sphere(cx, cy, cz, r, mi, n=8, rings=4):
+        """低多边形球状树冠，比尖锥更接近阔叶树"""
+        base = len(tverts)
+        for ri in range(rings + 1):
+            phi = math.pi * ri / rings
+            y = math.cos(phi) * r
+            rr = math.sin(phi) * r
+            for k in range(n):
+                a = 2 * math.pi * k / n
+                tverts.append((cx + rr*math.cos(a), cy + rr*math.sin(a), cz + y))
+        for ri in range(rings):
+            for k in range(n):
+                j = (k+1) % n
+                a = base + ri*n + k; b = base + ri*n + j
+                c = base + (ri+1)*n + j; d = base + (ri+1)*n + k
+                tfaces.append(((a,b,c,d), mi))
+
+    for i, t in enumerate(_veg):
+        x, y, h, r = t['x'], t['y'], t['h'], t['r']
+        rng = random.Random(t.get('seed', i))
+        _add_cyl(x, y, 0, r*0.13, h*0.45, _slot(_trunk_mat), n=6)
+        # 球状树冠 + 顶部小锥，深浅按树高+随机，形态更接近真实阔叶树
+        ci = 0 if h > 12 else (1 if h > 9 else 2)
+        ci = min(2, max(0, ci + (1 if rng.random() < .3 else 0)))
+        _add_sphere(x, y, h*0.72, r, _slot(_crown_mats[ci]), n=8, rings=4)
+        _add_cone(x, y, h*0.92, r*0.55, h*0.30, _slot(_crown_mats[max(0,ci-1)]), n=7)
+
+    tmesh = bpy.data.meshes.new('SITE_trees_mesh')
+    tmesh.from_pydata(tverts, [], [f[0] for f in tfaces]); tmesh.update()
+    for m in tslots: tmesh.materials.append(m)
+    for poly, f in zip(tmesh.polygons, tfaces): poly.material_index = f[1]
+    tobj = bpy.data.objects.new('SITE_trees', tmesh); site_col.objects.link(tobj)
+    tobj.parent = site_parent
+    print('vegetation trees:', len(_veg))
+else:
+    print('vegetation: no data, skip (run make_vegetation.py)')
 
 # ---------- interiors (v5: full, room-divided, furnished, per-floor) ----------
 class FloorBuilder:
@@ -636,6 +956,8 @@ export_sel(os.path.join(OUT,'campus_interiors.glb'),
            lambda n: n.startswith(('INT_','FL_','IN_')))
 
 # ---------- metadata ----------
+# 网页数据不再由本脚本覆盖：它由 scripts/make_web_data.py v21 合并生成，
+# 其中含 verify/tags、hasInterior/floorH 等网页侧字段。这里只输出一份渲染用元数据。
 meta=[]
 for b in BUILDINGS:
     lat,lon=xy_to_ll(b['x'],b['y'])
@@ -644,9 +966,8 @@ for b in BUILDINGS:
         z=round(b['height']/2,2),height=b['height'],floors=b['floors'],
         floorH=4.0, pts=[[round(p[0],1),round(p[1],1)] for p in b['pts']],
         desc=b['desc'],interior=b['interior'],hasInterior=b['id'] in INTERIOR_IDS))
-with open(os.path.join(WEB,'buildings.json'),'w',encoding='utf-8') as f:
+with open(os.path.join(OUT,'buildings_render_meta.json'),'w',encoding='utf-8') as f:
     json.dump(dict(campus=dict(name='河南财经政法大学（郑东校区）',lat0=LAT0,lon0=LON0,
-        address='河南省郑州市金水东路180号',
-        note='建筑位置依据学校官网官方平面图（ORB配准+比例尺校准）核对；笃行书院馨苑3栋、校医院、后勤服务楼、幼儿园、浴池按官方图补建并按p0基准图逐像素核准坐标；科创中心等新建楼按实景POI保留；地面为官方平面图；楼名含官方文化名；高度为常见层数示意，非测绘成果。'),
-        buildings=meta),f,ensure_ascii=False,indent=2)
+        address='河南省郑州市金水东路180号'), buildings=meta),f,ensure_ascii=False,indent=2)
 print('DONE',len(BUILDINGS),'RES',RES17,RES16)
+print('网页数据请用: python scripts/make_web_data.py v21')
