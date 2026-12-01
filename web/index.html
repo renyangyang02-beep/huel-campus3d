@@ -480,6 +480,27 @@ window.__jumpId = new URLSearchParams(location.search).get('id') || '';
 <script src="./signs.js"></script>
 <script src="./landscape.js"></script>
 <script src="./material_boost.js"></script>
+<script>
+// v38.2：老浏览器兼容检测 —— 不支持 ES Module 时给出明确提示，不再白屏
+(function(){
+  var s=document.createElement('script');
+  s.type='module'; s.textContent='window.__moduleOK=true;';
+  document.head.appendChild(s);
+  setTimeout(function(){
+    if(window.__moduleOK || window.__fileMode) return;
+    var l=document.getElementById('loading');
+    if(!l || l.style.display==='none') return;
+    l.innerHTML='<div style="max-width:80%;text-align:center;color:#b42318;line-height:1.9">'+
+      '<b style="font-size:16px">浏览器内核过旧，无法启动三维导览</b><br><br>'+
+      '当前页面使用了新版网页语法（ES Module），你的浏览器不支持，导致脚本无法运行。<br><br>'+
+      '<b>解决办法（任选其一）：</b><br>'+
+      '① 换用 <b>Chrome / Edge 最新版</b> 打开；<br>'+
+      '② 若用搜狗 / QQ / 360 浏览器，切到「<b>极速模式</b>」（不要用兼容模式）；<br>'+
+      '③ 不要在微信内置浏览器里打开。<br><br>'+
+      '<span style="font-size:11px;color:#5d7086">浏览器信息：'+navigator.userAgent.slice(0,140)+'</span></div>';
+  },2500);
+})();
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
