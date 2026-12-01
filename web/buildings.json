@@ -71,7 +71,12 @@
           "scope": "building",
           "pid": "render_p13"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "A"
     },
     {
       "id": "p00",
@@ -146,7 +151,12 @@
           "scope": "building",
           "pid": "render_p00"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": true,
+      "precision_level": "A"
     },
     {
       "id": "p01",
@@ -260,7 +270,12 @@
           "scope": "building",
           "pid": "render_p01"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准图内部 flood fill 提取，epsilon=0.012",
+      "outline_level": "high",
+      "has_real_photo": true,
+      "precision_level": "B"
     },
     {
       "id": "p02",
@@ -374,7 +389,12 @@
           "scope": "building",
           "pid": "render_p02"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准图内部 flood fill 提取，epsilon=0.012",
+      "outline_level": "high",
+      "has_real_photo": true,
+      "precision_level": "B"
     },
     {
       "id": "p19",
@@ -443,7 +463,12 @@
           "scope": "building",
           "pid": "render_p19"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": true,
+      "precision_level": "A"
     },
     {
       "id": "p07",
@@ -548,7 +573,12 @@
         }
       ],
       "culture": "图书馆",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": true,
+      "precision_level": "A"
     },
     {
       "id": "p30",
@@ -608,7 +638,12 @@
           "scope": "building",
           "pid": "render_p30"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "B"
     },
     {
       "id": "p17",
@@ -677,7 +712,12 @@
           "scope": "building",
           "pid": "render_p17"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": true,
+      "precision_level": "A"
     },
     {
       "id": "p04",
@@ -736,7 +776,12 @@
         }
       ],
       "culture": "第一食堂",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "B"
     },
     {
       "id": "p12",
@@ -805,7 +850,12 @@
           "scope": "building",
           "pid": "render_p12"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "medium",
+      "has_real_photo": true,
+      "precision_level": "A"
     },
     {
       "id": "p11",
@@ -865,7 +915,12 @@
           "pid": "render_p11"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p09",
@@ -925,7 +980,12 @@
           "pid": "render_p09"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p08",
@@ -985,7 +1045,12 @@
           "pid": "render_p08"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p28",
@@ -1045,7 +1110,12 @@
           "pid": "render_p28"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p16",
@@ -1109,7 +1179,12 @@
         }
       ],
       "culture": "通达书院 4",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p26",
@@ -1169,7 +1244,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p23",
@@ -1229,7 +1309,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p24",
@@ -1289,7 +1374,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p22",
@@ -1349,7 +1439,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p06",
@@ -1409,7 +1504,12 @@
           "pid": "render_p06"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p05",
@@ -1469,7 +1569,12 @@
           "pid": "render_p05"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p27",
@@ -1537,7 +1642,12 @@
           "pid": "render_p27"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p31",
@@ -1601,7 +1711,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p34",
@@ -1661,7 +1776,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p35",
@@ -1725,7 +1845,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p25",
@@ -1793,7 +1918,12 @@
           "pid": "render_p25"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p36",
@@ -1857,7 +1987,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p29",
@@ -1921,7 +2056,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p38",
@@ -1981,7 +2121,12 @@
           "pid": "render_p38"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p33",
@@ -2041,7 +2186,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p20",
@@ -2101,7 +2251,12 @@
         }
       ],
       "culture": "明理书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p37",
@@ -2161,7 +2316,12 @@
           "pid": "render_p37"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p14",
@@ -2221,7 +2381,12 @@
           "pid": "render_p14"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p39",
@@ -2281,7 +2446,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p43",
@@ -2341,7 +2511,12 @@
           "pid": "render_p43"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p15",
@@ -2401,7 +2576,12 @@
         }
       ],
       "culture": "通达书院 4",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p44",
@@ -2469,7 +2649,12 @@
           "pid": "render_p44"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p40",
@@ -2529,7 +2714,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p41",
@@ -2593,7 +2783,12 @@
           "pid": "render_p41"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p42",
@@ -2653,7 +2848,12 @@
           "pid": "render_p42"
         }
       ],
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "p32",
@@ -2713,7 +2913,12 @@
         }
       ],
       "culture": "经世书院",
-      "functional": ""
+      "functional": "",
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pZX",
@@ -2782,7 +2987,12 @@
           "scope": "building",
           "pid": "render_pZX"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "medium",
+      "has_real_photo": true,
+      "precision_level": "A"
     },
     {
       "id": "pYA1",
@@ -2842,7 +3052,12 @@
           "scope": "building",
           "pid": "render_pYA1"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pYA2",
@@ -2902,7 +3117,12 @@
           "scope": "building",
           "pid": "render_pYA2"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pYA3",
@@ -2962,7 +3182,12 @@
           "scope": "building",
           "pid": "render_pYA3"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pYA4",
@@ -3022,7 +3247,12 @@
           "scope": "building",
           "pid": "render_pYA4"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pYA5",
@@ -3082,7 +3312,12 @@
           "scope": "building",
           "pid": "render_pYA5"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pYA6",
@@ -3142,7 +3377,12 @@
           "scope": "building",
           "pid": "render_pYA6"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pYA7",
@@ -3202,7 +3442,12 @@
           "scope": "building",
           "pid": "render_pYA7"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pYA8",
@@ -3262,7 +3507,12 @@
           "scope": "building",
           "pid": "render_pYA8"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pDX_A",
@@ -3331,7 +3581,12 @@
           "scope": "building",
           "pid": "render_pDX_A"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "inferred",
+      "has_real_photo": true,
+      "precision_level": "A"
     },
     {
       "id": "pDX_B",
@@ -3400,7 +3655,12 @@
           "scope": "building",
           "pid": "render_pDX_B"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "inferred",
+      "has_real_photo": true,
+      "precision_level": "A"
     },
     {
       "id": "pDXSY",
@@ -3460,7 +3720,12 @@
           "scope": "building",
           "pid": "render_pDXSY"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "inferred",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pXINY",
@@ -3520,7 +3785,12 @@
           "scope": "building",
           "pid": "render_pXINY"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pSHOP2",
@@ -3580,7 +3850,12 @@
           "scope": "building",
           "pid": "render_pSHOP2"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "B"
     },
     {
       "id": "pSHOP1",
@@ -3640,7 +3915,12 @@
           "scope": "building",
           "pid": "render_pSHOP1"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "B"
     },
     {
       "id": "pGX",
@@ -3699,7 +3979,12 @@
           "scope": "building",
           "pid": "render_pGX"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "B"
     },
     {
       "id": "pGateN",
@@ -3759,7 +4044,12 @@
           "scope": "building",
           "pid": "render_pGateN"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "B"
     },
     {
       "id": "pGateS",
@@ -3828,7 +4118,12 @@
           "scope": "building",
           "pid": "render_pGateS"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": true,
+      "precision_level": "A"
     },
     {
       "id": "pGateE",
@@ -3888,7 +4183,12 @@
           "scope": "building",
           "pid": "render_pGateE"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "B"
     },
     {
       "id": "pGateW",
@@ -3948,7 +4248,12 @@
           "scope": "building",
           "pid": "render_pGateW"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "high",
+      "has_real_photo": false,
+      "precision_level": "B"
     },
     {
       "id": "pDXSY2",
@@ -4008,7 +4313,12 @@
           "scope": "building",
           "pid": "render_pDXSY2"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "inferred",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pDXSY3",
@@ -4068,7 +4378,12 @@
           "scope": "building",
           "pid": "render_pDXSY3"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "inferred",
+      "has_real_photo": false,
+      "precision_level": "C"
     },
     {
       "id": "pHOSP",
@@ -4127,7 +4442,12 @@
           "scope": "building",
           "pid": "render_pHOSP"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "medium",
+      "has_real_photo": false,
+      "precision_level": "B"
     },
     {
       "id": "pLOGI",
@@ -4186,7 +4506,12 @@
           "scope": "building",
           "pid": "render_pLOGI"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "medium",
+      "has_real_photo": false,
+      "precision_level": "B"
     },
     {
       "id": "pKIND",
@@ -4245,7 +4570,12 @@
           "scope": "building",
           "pid": "render_pKIND"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "medium",
+      "has_real_photo": false,
+      "precision_level": "B"
     },
     {
       "id": "pBATH",
@@ -4304,7 +4634,12 @@
           "scope": "building",
           "pid": "render_pBATH"
         }
-      ]
+      ],
+      "height_source": "assumed",
+      "outline_source": "官方《郑东校区平面图》配准轮廓",
+      "outline_level": "medium",
+      "has_real_photo": false,
+      "precision_level": "B"
     }
   ],
   "photoLibrary": [
@@ -5539,5 +5874,21 @@
       "src": "./realphotos/renders/pBATH.png",
       "cap": "浴池 · 模型效果图 · 依据学校官方平面图轮廓与现有 3D 模型批量渲染，非实景照片；楼层/高度为示意。"
     }
-  ]
+  ],
+  "audit": {
+    "version": "v38",
+    "note": "溯源字段由已有 verify/照片派生，非新测绘；A/B/C 为工作量分层，不代表精度等级测量值。",
+    "a_level_ids": [
+      "p00",
+      "p07",
+      "p12",
+      "p13",
+      "p17",
+      "p19",
+      "pDX_A",
+      "pDX_B",
+      "pGateS",
+      "pZX"
+    ]
+  }
 }

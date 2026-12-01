@@ -332,7 +332,7 @@ function renderThumbs(){
   $('#dThumbs').querySelectorAll('img').forEach(im=>{ im.onclick=()=>{curPhoto=+im.dataset.i;renderPhoto();renderThumbs();}; });
 }
 $('#dClose').onclick=()=>{ $('#detail').classList.remove('show'); highlightPin(null); };
-$('#dTo3d').onclick=()=>{ location.href='./index3d.html?id='+encodeURIComponent(curB.id); };
+$('#dTo3d').onclick=()=>{ location.href='./index.html?id='+encodeURIComponent(curB.id); };
 $('#dFocus').onclick=()=>{
   if(!curB)return; const px=CX+curB.x/RES, py=CY-curB.y/RES;
   scale=Math.max(scale,baseScale*2.4); tx=wrap.clientWidth/2-px*scale; ty=wrap.clientHeight/2-py*scale; applyTransform();
@@ -368,7 +368,7 @@ function switchView(v){
 }
 $('#mMap').onclick=()=>switchView('map');
 $('#mGallery').onclick=()=>switchView('gallery');
-$('#m3d').onclick=()=>{ location.href='./index3d.html'; };
+$('#m3d').onclick=()=>{ location.href='./index.html'; };
 $('#zIn').onclick=()=>zoomAt(1.35,wrap.clientWidth/2,wrap.clientHeight/2);
 $('#zOut').onclick=()=>zoomAt(1/1.35,wrap.clientWidth/2,wrap.clientHeight/2);
 $('#zRst').onclick=()=>fitMap();
