@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 导览 · WebGL 自检</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f2f5f9;color:#1d2b3a;font:14px/1.7 -apple-system,"Microsoft Yahei",sans-serif;padding:28px}
+  .wrap{max-width:760px;margin:auto}
+  h1{font-size:22px;margin:0 0 6px}
+  .sub{color:#5d7086;margin-bottom:22px}
+  .card{background:#fff;border:1px solid #d9e3ee;border-radius:12px;padding:18px 22px;margin-bottom:14px;box-shadow:0 4px 18px rgba(28,52,84,.08)}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-weight:600;font-size:13px}
+  .ok{background:#e6f7ed;color:#16794a}
+  .bad{background:#fdeaea;color:#b42318}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  td{padding:6px 0;border-bottom:1px solid #eef2f6;vertical-align:top}
+  td:first-child{width:150px;color:#5d7086}
+  code{background:#f2f5f9;padding:1px 5px;border-radius:4px;font-size:13px}
+  ol{padding-left:22px}
+  li{margin:8px 0}
+  a{color:#2563a8}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>云上财大 · 3D 导览自检</h1>
+  <div class="sub">如果你在导览页看到"三维视图暂不可用"，用同一个浏览器打开这个页面，就能知道原因。</div>
+
+  <div class="card">
+    <div id="verdict">检测中…</div>
+    <table id="info"></table>
+  </div>
+
+  <div class="card" id="fixBox">
+    <h3 style="margin-top:0">怎么开启 WebGL</h3>
+    <ol>
+      <li><b>换一个浏览器试试</b>：推荐 <a href="https://www.google.com/chrome/" target="_blank">Chrome</a> 或 <a href="https://www.microsoft.com/edge" target="_blank">Edge</a>。如果换浏览器后 3D 正常，说明是原来浏览器的设置问题。</li>
+      <li><b>开启硬件加速</b>：浏览器设置 → 系统 / 高级 → 打开"使用硬件加速模式"，然后<b>重启浏览器</b>。
+        <br>Chrome：地址栏输入 <code>chrome://settings/system</code>
+        <br>Edge：地址栏输入 <code>edge://settings/system</code></li>
+      <li><b>检查是否禁用了 WebGL</b>：地址栏输入 <code>chrome://gpu</code>（Edge 用 <code>edge://gpu</code>），看 "WebGL" 一行是否为 <code>Hardware accelerated</code>。若显示 <code>Disabled</code>，说明被禁用。</li>
+      <li><b>更新显卡驱动</b>：尤其是较老的电脑或虚拟机，显卡驱动过旧会导致 WebGL 不可用。</li>
+      <li><b>远程桌面 / 虚拟机环境</b>：这类环境常默认关闭 3D 加速，需在你本地实体电脑上打开。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">仍然不行？</h3>
+    把这个页面的检测结果截图发给我，我根据具体报错帮你判断。即使 3D 用不了，导览页左侧的<b>点位速览、实景打卡、照片墙、矢量地图</b>仍然可以正常浏览。
+  </div>
+</div>
+
+<script>
+(function(){
+  var verdict=document.getElementById('verdict');
+  var info=document.getElementById('info');
+  function row(k,v){var tr=document.createElement('tr');var a=document.createElement('td');var b=document.createElement('td');a.textContent=k;b.textContent=v;tr.appendChild(a);tr.appendChild(b);info.appendChild(tr);}
+  var ua=navigator.userAgent;
+  var browser='未知';
+  if(/Edg\//.test(ua))browser='Microsoft Edge';
+  else if(/Chrome\//.test(ua))browser='Google Chrome';
+  else if(/Firefox\//.test(ua))browser='Firefox';
+  else if(/QQBrowser/i.test(ua))browser='QQ 浏览器';
+  else if(/MicroMessenger/i.test(ua))browser='微信内置浏览器';
+  else if(/Safari\//.test(ua))browser='Safari';
+  row('浏览器',browser);
+  row('操作系统',navigator.platform);
+  row('屏幕',screen.width+'×'+screen.height+'，缩放 '+(window.devicePixelRatio||1));
+
+  var gl=null,err='';
+  try{
+    var c=document.createElement('canvas');
+    gl=c.getContext('webgl2')||c.getContext('webgl')||c.getContext('experimental-webgl');
+  }catch(e){err=e.message||String(e);}
+
+  if(gl){
+    var dbg=gl.getExtension('WEBGL_debug_renderer_info');
+    var renderer=dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+    var vendor=dbg?gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR);
+    row('WebGL 版本',gl.getParameter(gl.VERSION));
+    row('显卡渲染器',renderer);
+    row('显卡厂商',vendor);
+    verdict.innerHTML='<span class="badge ok">✓ WebGL 可用</span> <span style="margin-left:10px">3D 导览应该能正常显示。如果仍看不到，请截图发我。</span>';
+    document.getElementById('fixBox').classList.add('hidden');
+  }else{
+    row('WebGL',err?'创建失败：'+err:'未启用 / 被禁用');
+    verdict.innerHTML='<span class="badge bad">✗ WebGL 不可用</span> <span style="margin-left:10px">这就是 3D 显示不出来的原因。按下面步骤开启。</span>';
+  }
+})();
+</script>
+</body>
+</html>

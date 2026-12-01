@@ -1633,7 +1633,7 @@ function pickAt(x,y){
 }
 window.__renderDebug = ()=>({shadow:renderer.shadowMap.enabled,
   shadowType:renderer.shadowMap.type, env:!!scene.environment,
-  exposure:renderer.toneMappingExposure, meshCount:(()=>{let n=0;exteriorRoot?.traverse(o=>{if(o.isMesh)n++});return n})()});
+  exposure:renderer.toneMappingExposure, meshCount:(()=>{let n=0;if(exteriorRoot)exteriorRoot.traverse(o=>{if(o.isMesh)n++});return n})()});
 window.__campusDebug = {selectBuilding, enterInterior, exitInterior, showFloor, resetView, pickAt, enterStreet, exitStreet,
   getMap:()=>null,
   getPinCount:()=>mapPins.size,
