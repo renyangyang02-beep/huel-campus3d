@@ -606,30 +606,26 @@ if(webglOK && renderer.shadowMap){
 }
 
 let camTween = null;
+// v40: 建筑专属视角集中管理，避免各处复制坐标；同时修掉旧代码里未定义的 b。
+function viewFor(b){
+  if(!b) return null;
+  if(b.id==='pGateS') return {pos:[34,27,482], target:[0,8,400]};
+  if(b.kind==='gate') return {pos:[b.x+46,b.height*1.35,-b.y+72], target:[b.x,b.height*0.62,-b.y]};
+  if(b.id==='pDX_A'||b.id==='pDX_B'){
+    // 按官网效果图角度：南侧偏东高位，同时看到 A/B 双楼、白身橙刃钟塔与弧形台阶广场
+    return {pos:[355,110,-55], target:[235,18,-205]};
+  }
+  return {pos:[b.x+88,b.height*0.75,-b.y+108], target:[b.x,b.height*0.48,-b.y]};
+}
 function flyTo(pos, target, ms=900){
-  // v29: 校门这类矮小构筑物用 v26 通用距离(约130m)会小到看不清题字，
-  // 自动把相机拉近到约 55m、降到门楣高度，让「河南财经政法大学」可读。
-  if(META && META.buildings){
-    const tx=target[0], tz=target[2];
-    const gate=META.buildings.find(b=>b.kind==='gate' &&
-      Math.hypot(b.x-tx, -b.y-tz)<3);
-    if(gate){
-      pos=[gate.x+46, gate.height*1.35, -gate.y+72];
-      target=[gate.x, gate.height*0.62, -gate.y];
-    }
-    // v31: 鼎新楼(大学生科创中心)A/B 双塔带 38m 钟塔，通用低角度(相机高约16m)
-    // 会被前景树挡住、只看见半栋。抬高并拉远，对准双塔中央，让 A/B 座与钟塔全貌可见。
-    const inDX = tx>150 && tx<330 && tz>-255 && tz<-175;
-    if(inDX){
-      // v37: A/B 整体北移到 y=185~245、净距 30m，广场移到两楼正前方。
-      // 从东南高位看——A/B 双塔 + 44m 钟塔 + 弧形下沉广场全貌。
-      pos=[390, 92, -95];
-      target=[235, 16, -215];
-    }
-    // v34: 南门气派门楼——拉远抬高，从南侧中轴稍偏东看全门楼(双石柱+校名墙+圆孔)
-    if(b.id==='pGateS'){
-      pos=[34, 27, 482];
-      target=[0, 8, 400];
+  if(META && META.buildings && target && !interiorId){
+    const tx=target[0], tz=target[2], by=-tz;
+    const special=META.buildings.find(b=>
+      (b.kind==='gate' && Math.hypot(b.x-tx,b.y-by)<3) ||
+      ((b.id==='pDX_A'||b.id==='pDX_B') && tx>150 && tx<330 && by>180 && by<255));
+    if(special){
+      const v=viewFor(special);
+      if(v){ pos=v.pos; target=v.target; }
     }
   }
   camTween = {fromP:camera.position.clone(), toP:new THREE.Vector3(...pos),
@@ -1677,20 +1673,10 @@ if(window.__jumpId){
       selectBuilding(window.__jumpId);
       const b=META.buildings.find(x=>x.id===window.__jumpId);
       if(b && !isNaN(b.x)){
-        if(b.id==='pGateS'){
-          // v34 南门气派门楼：拉远抬高看全门楼
-          controls.target.set(0, 8, 400);
-          camera.position.set(34, 27, 482);
-        }else if(b.kind==='gate'){
-          controls.target.set(b.x, b.height*0.62, -b.y);
-          camera.position.set(b.x+46, b.height*1.35, -b.y+72);
-        }else if(b.x>150 && b.x<330 && b.y>180 && b.y<255){
-          // v37 鼎新楼：东侧高位看双塔+钟塔+弧形广场全貌，避开前排遮挡
-          controls.target.set(235, 16, -215);
-          camera.position.set(390, 92, -95);
-        }else{
-          controls.target.set(b.x, 10, -b.y);
-          camera.position.set(b.x+88, b.height*0.75, -b.y+108);
+        const v=viewFor(b);
+        if(v){
+          controls.target.set(v.target[0],v.target[1],v.target[2]);
+          camera.position.set(v.pos[0],v.pos[1],v.pos[2]);
         }
       }
     }
