@@ -592,19 +592,20 @@ for b in BUILDINGS:
                     add_box('B_pDX_A_whitefin_%d'%k,(fx,ey+1.9,wing_h/2),
                             (0.7,0.9,wing_h-1.2),M['dx_white'],build_col,parent)
                 # 南立面橙红竖肋（中央留给玻璃大厅）
+                # v40.2: 层高按报告厅/音乐厅大空间放大，竖肋与玻璃厅同步加高
                 for k in range(18):
                     fx=x0+3+k*(bx*2-6)/17
                     if abs(fx-cx)<13: continue
                     fm=M['dx_orange_dark'] if k%3==0 else M['dx_orange']
-                    add_box('B_pDX_A_redfin_%d'%k,(fx,ey-0.65,9.5),
-                            (2.4,1.1,17.5),fm,build_col,parent)
+                    add_box('B_pDX_A_redfin_%d'%k,(fx,ey-0.65,13.0),
+                            (2.4,1.1,22.0),fm,build_col,parent)
                 # 中央玻璃大厅 + 白色竖/横分格
-                add_box('B_pDX_A_glasshall',(cx,ey-1.0,8.0),(24,1.2,15.5),M['glass_stripe'],build_col,parent)
+                add_box('B_pDX_A_glasshall',(cx,ey-1.0,11.0),(24,1.2,21.0),M['glass_stripe'],build_col,parent)
                 for k in range(5):
-                    add_box('B_pDX_A_glass_mullion_%d'%k,(cx-10+k*5,ey-1.7,8.0),
-                            (0.45,0.7,15.5),M['dx_white'],build_col,parent)
-                add_box('B_pDX_A_glass_transom',(cx,ey-1.75,12.5),(24,0.7,0.5),M['dx_white'],build_col,parent)
-                add_box('B_pDX_A_entry_canopy',(cx,ey-4.8,7.2),(30,7,1.0),M['dx_white'],build_col,parent)
+                    add_box('B_pDX_A_glass_mullion_%d'%k,(cx-10+k*5,ey-1.7,11.0),
+                            (0.45,0.7,21.0),M['dx_white'],build_col,parent)
+                add_box('B_pDX_A_glass_transom',(cx,ey-1.75,17.0),(24,0.7,0.5),M['dx_white'],build_col,parent)
+                add_box('B_pDX_A_entry_canopy',(cx,ey-4.8,9.0),(30,7,1.0),M['dx_white'],build_col,parent)
                 for s in range(6):
                     h=(6-s)*0.25
                     add_box('B_pDX_A_entry_step_%d'%s,(cx,ey-2.0-s*1.4,h/2),
@@ -617,13 +618,13 @@ for b in BUILDINGS:
                 # 钟塔：两座之间、白塔身+橙红竖刃+南向钟面（官方效果图标志构件）
                 tx,ty=235.0,190.0
                 tower=[(tx-4.5,ty-4.5),(tx+4.5,ty-4.5),(tx+4.5,ty+4.5),(tx-4.5,ty+4.5)]
-                add_prism('B_pDX_A_clocktower',tower,46,M['dx_white'],build_col).parent=parent
-                add_prism('B_pDX_A_clocktower_cap',tower,0.8,M['dx_white'],build_col,z0=46).parent=parent
-                add_box('B_pDX_A_clock_blade',(tx+4.2,ty,26),(3.0,3.6,52),M['dx_orange'],build_col,parent)
-                add_box('B_pDX_A_clockface_frame',(tx,ty-4.8,38),(5.0,0.5,5.0),M['dx_orange_dark'],build_col,parent)
-                add_box('B_pDX_A_clockface',(tx,ty-5.15,38),(4.2,0.4,4.2),M['dx_white'],build_col,parent)
-                add_box('B_pDX_A_clockhand_v',(tx,ty-5.45,38),(0.35,0.3,2.8),M['glass_stripe'],build_col,parent)
-                add_box('B_pDX_A_clockhand_h',(tx+0.9,ty-5.45,38),(1.8,0.3,0.35),M['glass_stripe'],build_col,parent)
+                add_prism('B_pDX_A_clocktower',tower,52,M['dx_white'],build_col).parent=parent
+                add_prism('B_pDX_A_clocktower_cap',tower,0.8,M['dx_white'],build_col,z0=52).parent=parent
+                add_box('B_pDX_A_clock_blade',(tx+4.2,ty,29),(3.0,3.6,58),M['dx_orange'],build_col,parent)
+                add_box('B_pDX_A_clockface_frame',(tx,ty-4.8,44),(5.0,0.5,5.0),M['dx_orange_dark'],build_col,parent)
+                add_box('B_pDX_A_clockface',(tx,ty-5.15,44),(4.2,0.4,4.2),M['dx_white'],build_col,parent)
+                add_box('B_pDX_A_clockhand_v',(tx,ty-5.45,44),(0.35,0.3,2.8),M['glass_stripe'],build_col,parent)
+                add_box('B_pDX_A_clockhand_h',(tx+0.9,ty-5.45,44),(1.8,0.3,0.35),M['glass_stripe'],build_col,parent)
                 # 弧形台阶广场：放大到与双楼同宽，朝南展开，台阶由街道向建筑逐层抬高
                 # v40.1: 先铺一层同色扇形基座，避免台阶环带之间露出底图像黑条纹
                 pcx,pcy=235.0,60.0
@@ -663,35 +664,39 @@ for b in BUILDINGS:
                 step=(bx*2-6)/8
                 for k in range(9):
                     fx=x0+3+k*step
-                    add_box('B_pDX_B_redfin_s_%d'%k,(fx,ey-0.65,10.5),(1.1,0.8,17.5),M['dx_orange'],build_col,parent)
-                    add_box('B_pDX_B_redfin_n_%d'%k,(fx,ny+0.65,10.5),(1.1,0.8,17.5),M['dx_orange'],build_col,parent)
+                    add_box('B_pDX_B_redfin_s_%d'%k,(fx,ey-0.65,13.0),(1.1,0.8,22.0),M['dx_orange'],build_col,parent)
+                    add_box('B_pDX_B_redfin_n_%d'%k,(fx,ny+0.65,13.0),(1.1,0.8,22.0),M['dx_orange'],build_col,parent)
                     if k<8:
                         wx=fx+step/2
                         for f in range(4):
-                            z=3+f*4.2
+                            z=4+f*5.0
                             add_box('B_pDX_B_win_s_%d_%d'%(k,f),(wx,ey-0.8,z),
-                                    (step-1.6,0.8,2.8),M['glass_stripe'],build_col,parent)
+                                    (step-1.6,0.8,3.0),M['glass_stripe'],build_col,parent)
                             add_box('B_pDX_B_win_n_%d_%d'%(k,f),(wx,ny+0.8,z),
-                                    (step-1.6,0.8,2.8),M['glass_stripe'],build_col,parent)
+                                    (step-1.6,0.8,3.0),M['glass_stripe'],build_col,parent)
                 stepy=(by*2-6)/8
                 for k in range(9):
                     fy=ey+3+k*stepy
-                    add_box('B_pDX_B_redfin_e_%d'%k,(x1+0.65,fy,10.5),(0.8,1.1,17.5),M['dx_orange'],build_col,parent)
-                    add_box('B_pDX_B_redfin_w_%d'%k,(x0-0.65,fy,10.5),(0.8,1.1,17.5),M['dx_orange'],build_col,parent)
+                    add_box('B_pDX_B_redfin_e_%d'%k,(x1+0.65,fy,13.0),(0.8,1.1,22.0),M['dx_orange'],build_col,parent)
+                    add_box('B_pDX_B_redfin_w_%d'%k,(x0-0.65,fy,13.0),(0.8,1.1,22.0),M['dx_orange'],build_col,parent)
                     if k<8:
                         wy=fy+stepy/2
                         for f in range(4):
-                            z=3+f*4.2
+                            z=4+f*5.0
                             add_box('B_pDX_B_win_e_%d_%d'%(k,f),(x1+0.8,wy,z),
-                                    (0.8,stepy-1.6,2.8),M['glass_stripe'],build_col,parent)
+                                    (0.8,stepy-1.6,3.0),M['glass_stripe'],build_col,parent)
                             add_box('B_pDX_B_win_w_%d_%d'%(k,f),(x0-0.8,wy,z),
-                                    (0.8,stepy-1.6,2.8),M['glass_stripe'],build_col,parent)
-                add_box('B_pDX_B_lobby',(cx,ey-3.5,3.2),(bx*1.75,7,6.4),M['glass2'],build_col,parent)
-                add_box('B_pDX_B_canopy',(cx,ey-7.0,4.6),(30,7,1.1),M['dx_orange'],build_col,parent)
-                add_box('B_pDX_B_corner',(x0+4.5,ey-1.0,5.0),(12,1.2,10),M['dx_orange'],build_col,parent)
+                                    (0.8,stepy-1.6,3.0),M['glass_stripe'],build_col,parent)
+                add_box('B_pDX_B_lobby',(cx,ey-3.5,4.0),(bx*1.75,7,8.0),M['glass2'],build_col,parent)
+                add_box('B_pDX_B_canopy',(cx,ey-7.0,5.5),(30,7,1.1),M['dx_orange'],build_col,parent)
+                add_box('B_pDX_B_corner',(x0+4.5,ey-1.0,6.0),(12,1.2,12),M['dx_orange'],build_col,parent)
                 for k,(ox,oy) in enumerate([(-19,-8),(-6,-10),(7,-10),(19,-6),(-2,8)]):
                     add_box('B_pDX_B_skylight_%d'%k,(cx+ox,cy+oy,b['height']+2.3),
                             (9,7,1.4),M['glass2'],build_col,parent)
+            # v40.2: 两座整体抬到约 2.4m 高台——不再像直接落在平地上；
+            # 台阶广场顶面已做到 2.45m，正好接到高台。高台不父级化，保持在地面标高。
+            add_prism('B_%s_podium'%name,pts,2.4,M['gate_stone'],build_col)
+            parent.location.z = 2.4
         elif b['kind']=='innovation':
             bx,by=(max(xs)-min(xs))/2,(max(ys)-min(ys))/2
             crown=[(cx+(x-cx)*0.74, cy+(y-cy)*0.74) for x,y in pts]
