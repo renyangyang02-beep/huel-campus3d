@@ -617,8 +617,8 @@ function viewFor(b){
   if(b.id==='pGateS') return {pos:[34,27,482], target:[0,8,400]};
   if(b.kind==='gate') return {pos:[b.x+46,b.height*1.35,-b.y+72], target:[b.x,b.height*0.62,-b.y]};
   if(b.id==='pDX_A'||b.id==='pDX_B'){
-    // v40.7: 鼎新楼移至 y=350（远离鉴湖），从东南高位看 A/B、钟塔与广场。
-    return {pos:[430,280,50], target:[120,30,-350]};
+    // v40.8: 全局配准修正后，鼎新楼A(82,232)/B(147,232)。
+    return {pos:[300,220,120], target:[115,30,-232]};
   }
   return {pos:[b.x+88,b.height*0.75,-b.y+108], target:[b.x,b.height*0.48,-b.y]};
 }
@@ -627,7 +627,7 @@ function flyTo(pos, target, ms=900){
     const tx=target[0], tz=target[2], by=-tz;
     const special=META.buildings.find(b=>
       (b.kind==='gate' && Math.hypot(b.x-tx,b.y-by)<3) ||
-      ((b.id==='pDX_A'||b.id==='pDX_B') && tx>40 && tx<200 && by>320 && by<380));
+      ((b.id==='pDX_A'||b.id==='pDX_B') && tx>60 && tx<160 && by>210 && by<260));
     if(special){
       const v=viewFor(special);
       if(v){ pos=v.pos; target=v.target; }
@@ -765,17 +765,19 @@ loader.load('./../output/campus_exterior.glb', g=>{
   exteriorRoot.traverse(o=>{ if(o.name==='SITE_full' || o.name.startsWith('SITE_full')) o.castShadow=false; });
   // v40.4: 鼎新楼按官方平面图待建区整体北移到第三餐厅西北侧、弘德路北侧。
   // GLB 本体暂未重导（本机 bpy 不可用），所以在网页加载后平移 A/B 与广场；
-  // 广场随楼一起移动，仍留在地面标高。
+  // v40.8: 全局配准修正——旧参数偏差100m+，用卫星图重新校准。
+  // 新参数: LIB_PX=526.5, LIB_PY=1187.9, MPP=0.787 (旧 562/1214/1.09)
+  // 变换: scale=0.787/1.09=0.7217, translate_x=+27.94, translate_z=+20.55
   if(META){
-    const dx=-115, dz=-135;
+    const SC=0.7217, TX=27.94, TZ=20.55;
     exteriorRoot.traverse(o=>{
       if(!o.isMesh) return;
-      if(o.name.startsWith('B_pDX_A_') || o.name.startsWith('B_pDX_B_') || o.name.startsWith('B_DX_')){
-        o.position.x += dx;
-        o.position.z += dz;
+      if(o.name.startsWith('B_') || o.name.startsWith('S_')){
+        o.position.x = o.position.x * SC + TX;
+        o.position.z = o.position.z * SC + TZ;
       }
     });
-    // v40.2: 抬到 2.4m 高台并补实体台座
+    // v40.2: 鼎新楼抬到 2.4m 高台并补实体台座
     ['pDX_A','pDX_B'].forEach(id=>{
       let lifted=0;
       exteriorRoot.traverse(o=>{
@@ -1486,7 +1488,7 @@ function buildLabels(){
   poiEl.className='label poi-label';
   poiEl.textContent='大学生创业中心·财菁印象（A座1F/2F）';
   labelLayer.appendChild(poiEl);
-  labels.push(['pDX_A_poi',poiEl,new THREE.Vector3(75,30,-350)]);
+  labels.push(['pDX_A_poi',poiEl,new THREE.Vector3(82,30,-232)]);
   for(const b of META.buildings){
     const isDorm=b.kind==='dorm';
     // 宿舍楼栋密集，仅显示一个汇总标签，避免文字堆叠
