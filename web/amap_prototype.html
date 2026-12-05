@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>河南财经政法大学（郑东校区）· 高德3D校园</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body, #container { width:100%; height:100%; overflow:hidden; }
+  #container { position:relative; }
+  #info {
+    position:absolute; top:12px; left:12px; z-index:10;
+    background:rgba(20,32,46,.88); color:#fff; padding:14px 18px;
+    border-radius:10px; font:14px/1.7 "Microsoft YaHei",sans-serif;
+    max-width:320px; box-shadow:0 4px 20px rgba(0,0,0,.3);
+  }
+  #info h2 { font-size:16px; margin-bottom:6px; color:#7fd4ff; }
+  #info p { font-size:12px; color:#b8c6d4; }
+  #keyPrompt {
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    background:#fff; padding:30px 40px; border-radius:12px;
+    box-shadow:0 8px 40px rgba(0,0,0,.25); text-align:center; z-index:20;
+    max-width:480px;
+  }
+  #keyPrompt h3 { font-size:18px; margin-bottom:12px; color:#1a5b96; }
+  #keyPrompt p { font-size:13px; color:#555; line-height:1.8; margin-bottom:16px; }
+  #keyPrompt input {
+    width:100%; padding:10px 14px; font-size:14px; border:2px solid #1a5b96;
+    border-radius:6px; margin-bottom:12px;
+  }
+  #keyPrompt button {
+    background:#1a5b96; color:#fff; border:none; padding:10px 30px;
+    font-size:14px; border-radius:6px; cursor:pointer;
+  }
+  #keyPrompt button:hover { background:#2a7bc6; }
+  #keyPrompt a { color:#1a5b96; }
+  #loading {
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    color:#1a5b96; font-size:18px; z-index:15;
+  }
+  #infoPanel {
+    position:absolute; top:12px; right:12px; z-index:10;
+    background:rgba(20,32,46,.92); color:#fff; padding:16px 20px;
+    border-radius:10px; font:14px/1.6 "Microsoft YaHei",sans-serif;
+    max-width:280px; display:none; box-shadow:0 4px 20px rgba(0,0,0,.3);
+  }
+  #infoPanel h3 { font-size:15px; color:#7fd4ff; margin-bottom:8px; }
+  #infoPanel .poi { font-size:12px; color:#ffd15c; margin-top:6px; }
+</style>
+</head>
+<body>
+<div id="container">
+  <div id="info">
+    <h2>🏫 河南财经政法大学（郑东校区）</h2>
+    <p>高德卫星底图 + 原生3D建筑拉伸</p>
+    <p style="margin-top:4px;">真实GPS坐标 · buildings.json数据驱动</p>
+  </div>
+  <div id="infoPanel">
+    <h3 id="ipName"></h3>
+    <div id="ipDesc"></div>
+    <div class="poi" id="ipPoi"></div>
+  </div>
+  <div id="keyPrompt">
+    <h3>🔑 需要高德地图 Key</h3>
+    <p>高德 JS API 2.0（免费）<br>
+    1. <a href="https://lbs.amap.com/" target="_blank">lbs.amap.com</a> 注册<br>
+    2. 控制台 → 应用管理 → 创建应用<br>
+    3. 复制 Web端(JS API) Key</p>
+    <input id="amapKey" type="text" placeholder="粘贴高德 Web端 JS API Key">
+    <br>
+    <button onclick="initMap()">加载校园</button>
+  </div>
+  <div id="loading" style="display:none;">加载中...</div>
+</div>
+
+<script>
+// === 校园GPS中心 ===
+const CAMPUS_CENTER = [113.820591, 34.783743];
+
+// 已知校门GPS
+const GATES = {
+  '南门': [113.819558, 34.777849],
+  '北门': [113.815940, 34.787030],
+  '东门': [113.824056, 34.781451],
+  '西门': [113.815851, 34.787040],
+};
+
+// 建筑类型颜色
+const TYPE_COLORS = {
+  'library': '#4a90d9', 'teaching': '#5b9bd5', 'lab': '#70ad47',
+  'dorm': '#ffc000', 'canteen': '#ed7d31', 'sports': '#a5a5a5',
+  'office': '#7b68ee', 'gate': '#1a5b96', 'default': '#8a9aaa'
+};
+
+let map, buildingsData = {}, buildingMeshes = {};
+
+function initMap() {
+  const key = document.getElementById('amapKey').value.trim();
+  if (!key) { alert('请先填写高德 Key'); return; }
+  document.getElementById('keyPrompt').style.display = 'none';
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('loading').textContent = '加载高德地图...';
+
+  const s = document.createElement('script');
+  s.src = 'https://webapi.amap.com/maps?v=2.0&key=' + key;
+  s.onload = () => {
+    document.getElementById('loading').textContent = '加载建筑数据...';
+    fetch('buildings.json')
+      .then(r => r.json())
+      .then(d => {
+        const blds = d.buildings || d;
+        blds.forEach(b => { buildingsData[b.id] = b; });
+        document.getElementById('loading').textContent = '创建3D建筑...';
+        setTimeout(() => createMap(), 200);
+      })
+      .catch(e => {
+        console.error('数据加载失败:', e);
+        createMap();
+      });
+  };
+  s.onerror = () => {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('keyPrompt').style.display = 'block';
+    alert('高德地图加载失败');
+  };
+  document.head.appendChild(s);
+}
+
+function createMap() {
+  map = new AMap.Map('container', {
+    viewMode: '3D',
+    pitch: 50,
+    center: CAMPUS_CENTER,
+    zoom: 16,
+    mapStyle: 'amap://styles/normal',
+    showBuildingBlock: false,
+    rotateEnable: true,
+    pitchEnable: true,
+  });
+
+  // 不等complete事件，直接延迟创建（complete可能已触发过）
+  setTimeout(() => {
+    create3DBuildings();
+    addMarkers();
+    document.getElementById('loading').style.display = 'none';
+    console.log('✅ 校园加载完成');
+  }, 800);
+
+  // 超时保护：5秒后强制隐藏loading
+  setTimeout(() => {
+    document.getElementById('loading').style.display = 'none';
+  }, 5000);
+
+  map.addControl(new AMap.Scale());
+  map.addControl(new AMap.ToolBar({ position: { top: '60px', right: '20px' } }));
+}
+
+// === 用高德原生Object3D.Prism创建3D建筑 ===
+function create3DBuildings() {
+  const object3DLayer = new AMap.Object3DLayer();
+  map.add(object3DLayer);
+
+  Object.values(buildingsData).forEach(b => {
+    if (!b.lat || !b.lon) return;
+    const pts = b.pts || [];
+    if (pts.length < 3) return;
+
+    // 把世界坐标轮廓点转成经纬度
+    // buildings.json中pts是世界坐标(以图书馆为原点)，需要转成GPS
+    // 但我们已有GPS中心，用偏移法
+    const LAT = b.lat, LON = b.lon;
+    const COS = Math.cos(LAT * Math.PI / 180);
+    const M_PER_DEG_LON = 111320 * COS;
+    const M_PER_DEG_LAT = 111320;
+
+    // 计算轮廓中心的世界坐标
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+
+    // 轮廓点转经纬度
+    const path = pts.map(p => {
+      const dx = p[0] - cx;  // 相对中心的偏移(米)
+      const dy = p[1] - cy;
+      return new AMap.LngLat(
+        LON + dx / M_PER_DEG_LON,
+        LAT + dy / M_PER_DEG_LAT
+      );
+    });
+
+    const height = b.height || 20;
+    const color = TYPE_COLORS[b.kind] || TYPE_COLORS[b.roof] || TYPE_COLORS['default'];
+
+    const prism = new AMap.Object3D.Prism({
+      path: path,
+      height: height,
+      color: color,
+      transparent: true,
+      opacity: 0.85,
+    });
+
+    object3DLayer.add(prism);
+    buildingMeshes[b.id] = prism;
+
+    // 点击事件
+    prism.on('click', (e) => {
+      e.stopPropagation();
+      showInfo(b);
+    });
+  });
+
+  console.log('3D建筑创建完成:', Object.keys(buildingMeshes).length, '栋');
+}
+
+// === 标注 ===
+function addMarkers() {
+  Object.values(buildingsData).forEach(b => {
+    if (!b.lat || !b.lon) return;
+    const marker = new AMap.Marker({
+      position: [b.lon, b.lat],
+      content: `<div style="background:rgba(20,32,46,.82);color:#fff;padding:3px 8px;border-radius:4px;font:11px Microsoft YaHei;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);">${b.name.replace(/（.*?）/g,'')}</div>`,
+      offset: new AMap.Pixel(0, -16),
+    });
+    marker.on('click', () => showInfo(b));
+    map.add(marker);
+  });
+
+  for (const [name, [lng, lat]] of Object.entries(GATES)) {
+    const marker = new AMap.Marker({
+      position: [lng, lat],
+      content: `<div style="background:#1a5b96;color:#fff;padding:4px 12px;border-radius:4px;font:13px Microsoft YaHei;box-shadow:0 2px 8px rgba(0,0,0,.3);">🚪 ${name}</div>`,
+      offset: new AMap.Pixel(0, -20),
+    });
+    map.add(marker);
+  }
+}
+
+function showInfo(b) {
+  document.getElementById('ipName').textContent = b.name;
+  document.getElementById('ipDesc').textContent = b.desc || b.functional || '';
+  document.getElementById('ipPoi').textContent = b.poi || '';
+  document.getElementById('infoPanel').style.display = 'block';
+}
+
+// 点击空白处关闭信息面板
+map && map.on('click', () => {
+  document.getElementById('infoPanel').style.display = 'none';
+});
+</script>
+</body>
+</html>

@@ -27,10 +27,10 @@
     { img: './sign_canteen3_vertical.png', pos: [312.9, 8.0, -441], width: 4.2, height: 12.5, rotY: Math.PI / 2 },
     { img: './sign_canteen3_top.png', pos: [271, 17.4, -407.3], width: 30.0, height: 3.75, rotY: 0 },
 
-    // 大学生科创中心（财菁印象）pDX_A：一栋楼，1F 文创中心。
-    // v40.9: 移到 y=350（远离鉴湖假山区），南立面 z≈-318。
+    // 大学生科创中心（财菁印象）pDX_A：GPS坐标 (145, 531.8)，图书馆东北方。
+    // v41: GPS坐标定位，南立面 z≈-528。
     // v40.2：楼体已抬 2.4m 高台，招牌 y 同步 +2.4。
-    { img: './sign_culture_center.png', pos: [82, 15.9, -316.5], width: 24.0, height: 5.2, rotY: 0 },
+    { img: './sign_culture_center.png', pos: [145, 15.9, -528.5], width: 24.0, height: 5.2, rotY: 0 },
 
     // 南门 pGateS：v36 按用户要求把花坛+石碑整体往路前移——碑体世界 z≈428
     // (中心 428, 南表面 428.6)，题字贴南表面 z≈428.75、高 1.75；碑始终在花坛正中，
