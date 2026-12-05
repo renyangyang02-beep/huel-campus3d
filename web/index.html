@@ -617,9 +617,8 @@ function viewFor(b){
   if(b.id==='pGateS') return {pos:[34,27,482], target:[0,8,400]};
   if(b.kind==='gate') return {pos:[b.x+46,b.height*1.35,-b.y+72], target:[b.x,b.height*0.62,-b.y]};
   if(b.id==='pDX_A'||b.id==='pDX_B'){
-    // v40.6: 鼎新楼移到图书馆北侧空白区（平面图"大学生科创中心"文字标注处）；
-    // 从东南高位看 A/B、钟塔与广场。
-    return {pos:[430,260,0], target:[120,30,-260]};
+    // v40.7: 鼎新楼移至 y=350（远离鉴湖），从东南高位看 A/B、钟塔与广场。
+    return {pos:[430,280,50], target:[120,30,-350]};
   }
   return {pos:[b.x+88,b.height*0.75,-b.y+108], target:[b.x,b.height*0.48,-b.y]};
 }
@@ -628,7 +627,7 @@ function flyTo(pos, target, ms=900){
     const tx=target[0], tz=target[2], by=-tz;
     const special=META.buildings.find(b=>
       (b.kind==='gate' && Math.hypot(b.x-tx,b.y-by)<3) ||
-      ((b.id==='pDX_A'||b.id==='pDX_B') && tx>40 && tx<200 && by>220 && by<310));
+      ((b.id==='pDX_A'||b.id==='pDX_B') && tx>40 && tx<200 && by>320 && by<380));
     if(special){
       const v=viewFor(special);
       if(v){ pos=v.pos; target=v.target; }
@@ -768,7 +767,7 @@ loader.load('./../output/campus_exterior.glb', g=>{
   // GLB 本体暂未重导（本机 bpy 不可用），所以在网页加载后平移 A/B 与广场；
   // 广场随楼一起移动，仍留在地面标高。
   if(META){
-    const dx=-115, dz=-45;
+    const dx=-115, dz=-135;
     exteriorRoot.traverse(o=>{
       if(!o.isMesh) return;
       if(o.name.startsWith('B_pDX_A_') || o.name.startsWith('B_pDX_B_') || o.name.startsWith('B_DX_')){
@@ -1487,7 +1486,7 @@ function buildLabels(){
   poiEl.className='label poi-label';
   poiEl.textContent='大学生创业中心·财菁印象（A座1F/2F）';
   labelLayer.appendChild(poiEl);
-  labels.push(['pDX_A_poi',poiEl,new THREE.Vector3(75,30,-260)]);
+  labels.push(['pDX_A_poi',poiEl,new THREE.Vector3(75,30,-350)]);
   for(const b of META.buildings){
     const isDorm=b.kind==='dorm';
     // 宿舍楼栋密集，仅显示一个汇总标签，避免文字堆叠
